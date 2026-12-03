@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5R3C Building Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research tool shown to a PhD committee
+   IDEA an energy certificate / annual report page: period chosen like a label class, the year drawn as heating and cooling masses
+   PICTURE the six construction periods as heating bars for the same house, current one in vermilion; monthly masses below
+   COLOUR white ground, black ink, vermilion #ff4a1c for heating, cobalt #2457d6 for cooling; night on #120d0b
+   TYPE Sofia Sans Condensed 800 for titles and big figures + Instrument Sans for text
+   LAYOUT laptop: controls column left (340px), results right (figures, six periods, months, week); phone: title, figures, controls, charts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece8);--mute:light-dark(#5d5d5d,#b3a8a2);--line:light-dark(#e3e3e3,#3a302b);--panel:light-dark(#f6f5f4,#1c1512);--heat:light-dark(#ff4a1c,#ff6a3f);--cool:light-dark(#2457d6,#6f95ff);--soft:light-dark(#ffe3da,#4a2015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,.big{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:24px;margin-bottom:6px}
+.lead{color:var(--mute);max-width:70ch;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.ctl{position:sticky;top:12px}
+.f{margin-bottom:16px}
+.f label{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:6px}
+.f label output{font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--heat);height:28px}
+.seg{display:grid;gap:6px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 6px;cursor:pointer;min-height:44px;text-align:left}
+.seg button b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:18px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible,select:focus-visible,input:focus-visible,.btn:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
+.per{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hs button{text-align:center}
+select{font:inherit;font-size:15px;width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{font:inherit;font-weight:600;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;min-height:44px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:14px;margin-bottom:22px}
+.fg{border-top:3px solid var(--ink);padding-top:8px}
+.fg.h{border-color:var(--heat)}.fg.c{border-color:var(--cool)}
+.fg span{display:block;font-size:14px;color:var(--mute)}
+.big{font-size:clamp(34px,4vw,48px);white-space:nowrap}
+.fg.h .big{color:var(--heat)}.fg.c .big{color:var(--cool)}
+.fg small{font-size:14px;color:var(--mute);white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-bottom:26px}
+.fig{position:relative;min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.tall{min-height:300px}
+svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.sub{font-size:14px;color:var(--mute);margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+.ref{border-left:3px solid var(--ink);padding:6px 12px;margin:10px 0 0;font-size:14px}
+.weekbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.weekbar select{width:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.load{padding:40px 0;color:var(--mute)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:24px;font-size:15px}
+.notes p{margin:4px 0}
+.warn{color:var(--heat);font-size:14px;margin:6px 0 0}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.ctl{position:static}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.per{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+
+<div class="band"><div class="wrap">
+  <h1>Heating and cooling of a Belgian house from five descriptors</h1>
+  <p class="lead">Choose the construction period and the geometry. The neural network of that period predicts the seven parameters of the 5R3C model, which then runs one year at Uccle with an ideal thermostat. No TRNSYS in this page: everything runs in your browser.</p>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap grid">
+  <aside class="panel ctl" aria-label="Building">
+    <div class="f"><label>Construction period</label><div class="seg per" id="per"></div></div>
+    <div class="f"><label for="S">Floor area S [m²] <output id="oS"></output></label><input type="range" id="S" min="50" max="200" step="1"></div>
+    <div class="f"><label>Height H [m] <output id="oH"></output></label><div class="seg hs" id="H"></div></div>
+    <div class="f"><label for="R">Aspect ratio R = L / l <output id="oR"></output></label><input type="range" id="R" min="0.25" max="2" step="0.01"></div>
+    <div class="f"><label for="W">Window-to-wall ratio W <output id="oW"></output></label><input type="range" id="W" min="0.1" max="0.6" step="0.01"></div>
+    <div class="f"><label for="O">Orientation O [°] <output id="oO"></output></label><input type="range" id="O" min="0" max="359" step="1"></div>
+    <div class="f"><label for="test">Test building with a TRNSYS reference</label>
+      <select id="test"><option value="">Choose one of the 100 test buildings…</option></select>
+      <p class="note">Never seen by the networks. Its TRNSYS result is shown for comparison.</p></div>
+    <button class="btn" id="reset" type="button">Reset</button>
+    <p class="note">Training ranges: S 50–200 m², H 3–9 m, R 0.25–2, W 0.10–0.60, O 0–359°. Rectangular house, four façades, flat roof, slab on ground.</p>
+  </aside>
+
+  <main id="res"><p class="load" id="load">Loading the networks and the weather of Uccle…</p></main>
+</div></div>
+
+<div class="band" style="background:var(--panel)"><div class="wrap notes">
+  <div><h2>What runs here</h2>
+    <p>Six neural networks, one per TABULA construction period (Belgium, VITO 2014). Each is an ensemble of five networks trained on 500 TRNSYS houses and tested on 100 others: median parameter error about 1 %.</p>
+    <p>The 5R3C model is chain v3 with Norton on the inside, solar losses through the windows and the radiative coupling of the windows. It is the same code as the Python chain, rewritten in JavaScript and checked on 36 houses: heating within 0.04 %.</p></div>
+  <div><h2>Scenario</h2>
+    <p>Weather of Uccle, 15-minute step. Heating set-point 20 °C when occupied, 16 °C otherwise. Cooling above 23 °C. Air change 0.87 h⁻¹ when occupied, 0.37 h⁻¹ otherwise. No internal gains.</p>
+    <p>Solar gains come from the weather only, with the angular transmittance of each period's glazing.</p></div>
+  <div><h2>Accuracy against TRNSYS</h2>
+    <p>Identified parameters: annual heating within 1.3 % for 90 % of houses in every period, cooling within 0.4 kWh/m², hourly peaks within about 5 %.</p>
+    <p>Outside the training ranges the networks extrapolate and results are not reliable. Antoine Dumont, UMONS, 2026.</p></div>
+</div></div>
+
+<script src="moteur.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const META = { n: 35041, ts: 0.25, t0: 0, colonnes: ["T_ext","T_sky","I_h","AZEN","AAZM","DNI","Id_0","Id_45","Id_90","Id_135","Id_180","Id_225","Id_270","Id_315","Tset","Tcool","ach"], azimuts: [0,45,90,135,180,225,270,315] };
+const ANNEES = { P1: "before 1946", P2: "1946–1970", P3: "1971–1990", P4: "1991–2005", P5: "2006–2011", P6: "2012 onwards" };
+const PNOM = ["R1","R2","R3","R4","C_in","C_env","C_fl"];
+const PUNIT = ["K/kW","K/kW","K/kW","K/kW","kWh/K","kWh/K","kWh/K"];
+const PSC = [1e3,1e3,1e3,1e3,1e-3,1e-3,1e-3];
+const PDESC = ["air ↔ mass node","mass node ↔ outside","air ↔ slab","slab ↔ ground","air and fast surfaces","envelope and internal mass","slab on ground"];
+const MOIS = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+const SEM = { "January": 14, "April": 98, "July": 190, "October": 280 };
+const DEF = { P: "P1", S: 137, H: 6, R: 1.12, W: 0.35, O: 0 };
+let M, met, REF = {}, st = { ...DEF }, res = null, cmp = null, sem = "January";
+const nom = (s) => `S${+s.S}_H${+s.H}_R${+s.R}_W${+s.W}_O${+s.O}`;
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (v, d = 0) => v.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+function controles() {
+  $("per").innerHTML = Object.keys(ANNEES).map((p) => `<button type="button" data-p="${p}" aria-pressed="false"><b>${p}</b>${ANNEES[p]}</button>`).join("");
+  $("H").innerHTML = [3, 6, 9].map((h) => `<button type="button" data-h="${h}" aria-pressed="false"><b>${h} m</b>${h / 3} storey${h > 3 ? "s" : ""}</button>`).join("");
+  $("per").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.P = b.dataset.p; maj(true); } };
+  $("H").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.H = +b.dataset.h; maj(true); } };
+  for (const k of ["S", "R", "W", "O"]) $(k).oninput = () => { st[k] = +$(k).value; maj(true); };
+  $("test").onchange = () => { const v = $("test").value; if (!v) return; const m = v.match(/S([\d.]+)_H([\d.]+)_R([\d.]+)_W([\d.]+)_O([\d.]+)/).slice(1).map(Number); [st.S, st.H, st.R, st.W, st.O] = m; maj(true); };
+  $("reset").onclick = () => { st = { ...DEF }; $("test").value = ""; maj(true); };
+}
+function syncControles() {
+  document.querySelectorAll("#per button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === st.P));
+  document.querySelectorAll("#H button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.h === st.H));
+  for (const k of ["S", "R", "W", "O"]) $(k).value = st[k];
+  $("oS").textContent = st.S; $("oH").textContent = st.H; $("oR").textContent = st.R.toFixed(2); $("oW").textContent = st.W.toFixed(2); $("oO").textContent = st.O + "°";
+  if ($("test").value && $("test").value !== nom(st)) $("test").value = "";
+}
+
+let tmr = null;
+function maj(debounce) {
+  syncControles();
+  clearTimeout(tmr); tmr = setTimeout(calculer, debounce ? 60 : 0);
+}
+function calculer() {
+  const t0 = performance.now();
+  res = Moteur.chaine(M, met, st.P, st.S, st.H, st.R, st.W, st.O);
+  cmp = Object.keys(ANNEES).map((P) => P === st.P ? res : Moteur.chaine(M, met, P, st.S, st.H, st.R, st.W, st.O));
+  res.ms_total = performance.now() - t0;
+  afficher();
+}
+
+function afficher() {
+  const b = res.bilan, A = res.th.surface_plancher, n = nom(st), ref = (REF[st.P] || {})[n];
+  const ecart = (x, r) => `${x >= r ? "+" : ""}${fmt(100 * (x - r) / r, 1)} %`;
+  $("res").innerHTML = `
+  <div class="figs">
+    <div class="fg h"><span>Annual heating</span><div class="big">${fmt(b.chaud_kWh / A)} <small>kWh/m²</small></div><small>${fmt(b.chaud_kWh)} kWh · peak ${fmt(b.pointe_chaud_1h_kW, 1)} kW</small></div>
+    <div class="fg c"><span>Annual cooling</span><div class="big">${fmt(b.froid_kWh / A, 1)} <small>kWh/m²</small></div><small>${fmt(b.froid_kWh)} kWh · peak ${fmt(b.pointe_froid_1h_kW, 1)} kW</small></div>
+    <div class="fg"><span>Floor area · volume</span><div class="big">${fmt(A)} <small>m²</small></div><small>${fmt(st.S * st.H)} m³ · ${fmt(res.th.A_fen)} m² of windows</small></div>
+    <div class="fg"><span>Computing time</span><div class="big">${fmt(res.ms_reseau + res.ms_simulation, 0)} <small>ms</small></div><small>network ${fmt(res.ms_reseau, 1)} ms + one year of 5R3C</small></div>
+  </div>
+  ${ref ? `<p class="ref">TRNSYS reference for this test building (period ${st.P}): heating ${fmt(ref[2] / A)} kWh/m² (network ${ecart(b.chaud_kWh, ref[2])}), cooling ${fmt(ref[3] / A, 1)} kWh/m² (network ${ecart(b.froid_kWh, ref[3])}).</p>` : ""}
+  <div class="two" style="margin-top:20px">
+    <section><h2>Same house, six construction periods</h2><p class="sub">Annual heating and cooling [kWh/m²]. The selected period is in colour.</p><div class="fig" id="fper"></div></section>
+    <section><h2>Month by month</h2><p class="sub">Heating above the axis, cooling below [kWh].</p><div class="fig" id="fmois"></div></section>
+  </div>
+  <section style="margin-bottom:26px"><div class="weekbar"><h2 style="margin:0 12px 0 0">Two weeks in detail</h2>
+    <select id="sem" aria-label="Window shown">${Object.keys(SEM).map((k) => `<option${k === sem ? " selected" : ""}>${k}</option>`).join("")}</select>
+    <span class="legend"><span style="color:var(--ink)"><i></i>T_in [°C]</span><span style="color:var(--mute)"><i></i>T_ext [°C]</span><span style="color:var(--heat)"><i></i>heating [kW]</span><span style="color:var(--cool)"><i></i>cooling [kW]</span></span></div>
+    <div class="fig tall" id="fsem"></div></section>
+  <section><h2>The seven parameters predicted for ${esc(st.P)} (${esc(ANNEES[st.P])})</h2>
+    <p class="sub">Mean of the five networks of the period, with their spread. Units: resistances in K/kW, capacities in kWh/K.</p>
+    <div class="scroll"><table><thead><tr><th>Parameter</th><th>Links</th><th>Value</th><th>Unit</th><th>Spread of 5 nets</th></tr></thead><tbody>
+    ${res.p.map((v, i) => `<tr><td><b>${PNOM[i]}</b></td><td style="text-align:left">${PDESC[i]}</td><td>${fmt(v * PSC[i], PSC[i] > 1 ? 3 : 1)}</td><td>${PUNIT[i]}</td><td>± ${fmt(res.dispersion[i], 1)} %</td></tr>`).join("")}
+    <tr><td><b>R_win</b></td><td style="text-align:left">windows, fixed (U<sub>w</sub> ${fmt(M.periodes[st.P].U_w, 1)} W/m²K)</td><td>${fmt(res.th.R_fen * 1e3, 3)}</td><td>K/kW</td><td>–</td></tr>
+    </tbody></table></div></section>`;
+  $("sem").onchange = (e) => { sem = e.target.value; dessSem(); };
+  dessPer(); dessMois(); dessSem();
+}
+
+function svgIn(id, f) {
+  const s = $(id); if (!s) return;
+  const draw = () => { const W = s.clientWidth, H = s.clientHeight; if (W > 0) s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${f(W, H)}</svg>`; };
+  if (s._ro) s._ro.disconnect(); s._ro = new ResizeObserver(draw); s._ro.observe(s); draw();
+}
+function dessPer() {
+  svgIn("fper", (W, H) => {
+    const A = res.th.surface_plancher, rows = cmp.map((r, i) => ({ P: Object.keys(ANNEES)[i], h: r.bilan.chaud_kWh / A, c: r.bilan.froid_kWh / A }));
+    const L = W < 420 ? 64 : 120, R = 8, rh = (H - 10) / rows.length, mx = Math.max(...rows.map((r) => r.h + r.c)) * 1.18;
+    const x = (v) => L + v / mx * (W - L - R);
+    return rows.map((r, i) => {
+      const y = 5 + i * rh, bh = Math.min(26, rh * 0.62), sel = r.P === st.P;
+      const hc = sel ? "var(--heat)" : "var(--soft)", cc = sel ? "var(--cool)" : "color-mix(in srgb,var(--cool) 30%,var(--bg))";
+      return `<text x="0" y="${y + rh / 2 + 5}" style="font-weight:${sel ? 700 : 400}">${r.P}${W < 420 ? "" : " · " + ANNEES[r.P]}</text>
+        <rect x="${L}" y="${y + (rh - bh) / 2}" width="${x(r.h) - L}" height="${bh}" fill="${hc}"/>
+        <rect x="${x(r.h)}" y="${y + (rh - bh) / 2}" width="${x(r.h + r.c) - x(r.h)}" height="${bh}" fill="${cc}"/>
+        <text x="${x(r.h + r.c) + 6}" y="${y + rh / 2 + 5}">${fmt(r.h)}${W < 420 ? "" : " + " + fmt(r.c, 1)}</text>`;
+    }).join("");
+  });
+}
+function dessMois() {
+  svgIn("fmois", (W, H) => {
+    const b = res.bilan, L = 52, B = 22, T = 8, mh = Math.max(...b.mensuel_chaud) * 1.08 || 1, mf = Math.max(...b.mensuel_froid) * 1.08 || 1;
+    const tot = mh + mf, y0 = T + (H - T - B) * mh / tot, sc = (H - T - B) / tot, bw = (W - L) / 12;
+    let s = `<line x1="${L}" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink)"/>`;
+    const tick = (v) => { const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m > 5 ? 5 : m > 2 ? 2 : 1) * p; };
+    const th = tick(mh / 1.6);
+    for (let v = th; v < mh; v += th) s += `<line x1="${L}" x2="${W}" y1="${y0 - v * sc}" y2="${y0 - v * sc}" stroke="var(--line)"/><text x="${L - 6}" y="${y0 - v * sc + 4}" text-anchor="end">${fmt(v)}</text>`;
+    b.mensuel_chaud.forEach((v, i) => {
+      const x = L + i * bw + bw * 0.15, w = bw * 0.7;
+      s += `<rect x="${x}" y="${y0 - v * sc}" width="${w}" height="${v * sc}" fill="var(--heat)"/><rect x="${x}" y="${y0}" width="${w}" height="${b.mensuel_froid[i] * sc}" fill="var(--cool)"/>
+        <text x="${x + w / 2}" y="${H - 4}" text-anchor="middle">${MOIS[i]}</text>`;
+    });
+    return s;
+  });
+}
+function dessSem() {
+  svgIn("fsem", (W, H) => {
+    const j0 = SEM[sem], k0 = Math.round(j0 * 24 / met.ts), k1 = Math.min(k0 + Math.round(14 * 24 / met.ts), met.n);
+    const T = res.sim.T, Q = res.sim.Q, Te = met.col.T_ext;
+    let tmin = 1e9, tmax = -1e9, qmax = 0.5, qmin = 0;
+    for (let k = k0; k < k1; k++) { tmin = Math.min(tmin, T[k] - 273.15, Te[k]); tmax = Math.max(tmax, T[k] - 273.15, Te[k]); qmax = Math.max(qmax, Q[k] / 1000); qmin = Math.min(qmin, Q[k] / 1000); }
+    tmin = Math.floor(tmin / 5) * 5; tmax = Math.ceil(tmax / 5) * 5;
+    const L = 40, R = 62, Hs = H * 0.56, gap = 22, Hq = H - Hs - gap - 22;
+    const x = (k) => L + (k - k0) / (k1 - k0) * (W - L - R), yT = (v) => 8 + (tmax - v) / (tmax - tmin) * (Hs - 8);
+    const qr = qmax - qmin, yQ = (v) => Hs + gap + (qmax - v) / qr * Hq;
+    const pl = (f) => { let d = ""; for (let k = k0; k < k1; k += 1) d += (k === k0 ? "M" : "L") + x(k).toFixed(1) + " " + f(k).toFixed(1); return d; };
+    let s = "";
+    for (let v = tmin; v <= tmax; v += 5) s += `<line x1="${L}" x2="${W - R}" y1="${yT(v)}" y2="${yT(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${yT(v) + 4}" text-anchor="end">${v}</text>`;
+    s += `<path d="${pl((k) => yT(Te[k]))}" fill="none" stroke="var(--mute)" stroke-width="1"/><path d="${pl((k) => yT(T[k] - 273.15))}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+    s += `<line x1="${L}" x2="${W - R}" y1="${yQ(0)}" y2="${yQ(0)}" stroke="var(--ink)"/>`;
+    s += `<path d="${pl((k) => yQ(Math.max(Q[k], 0) / 1000))}L${x(k1 - 1)} ${yQ(0)}L${L} ${yQ(0)}Z" fill="var(--heat)" opacity=".85"/>`;
+    if (qmin < 0) s += `<path d="${pl((k) => yQ(Math.min(Q[k], 0) / 1000))}L${x(k1 - 1)} ${yQ(0)}L${L} ${yQ(0)}Z" fill="var(--cool)" opacity=".85"/>`;
+    s += `<text x="${W - R + 6}" y="${yQ(qmax) + 10}">${fmt(qmax, 1)} kW</text>`;
+    if (qmin < 0) s += `<text x="${W - R + 6}" y="${yQ(qmin)}">${fmt(qmin, 1)}</text>`;
+    const step = W < 520 ? 2 : 1;
+    for (let d = 0; d <= 14; d += step) { const k = k0 + d * 96; if (k < k1 + 1) s += `<text x="${x(Math.min(k, k1 - 1))}" y="${H - 4}" text-anchor="middle">${j0 + d}</text>`; }
+    if (W >= 520) s += `<text x="${L}" y="${H - 4}" text-anchor="end" dx="-6">day</text>`;
+    return s;
+  });
+}
+
+async function demarrer() {
+  try {
+    const [m, b, r] = await Promise.all([fetch("modele_web.json").then((x) => x.json()), fetch("meteo.txt").then((x) => x.text()).then((s) => { const z = atob(s.trim()), u = new Uint8Array(z.length); for (let i = 0; i < z.length; i++) u[i] = z.charCodeAt(i); return u.buffer; }), fetch("reference.json").then((x) => x.json())]);
+    M = m; met = Moteur.preparerMeteo(META, b);
+    for (const P in r) { REF[P] = {}; for (const row of r[P]) REF[P][row[0]] = row; }
+    const tests = r.P1.filter((x) => x[1] === "test").map((x) => x[0]).sort((a, c) => parseFloat(a.slice(1)) - parseFloat(c.slice(1)));
+    $("test").insertAdjacentHTML("beforeend", tests.map((t) => `<option value="${esc(t)}">${esc(t.replace(/_/g, " "))}</option>`).join(""));
+    controles(); maj(false);
+  } catch (e) { $("load").textContent = "The data could not be loaded: " + e.message; }
+}
+demarrer();
+}
+</script>
+
+</body>
+</html>
