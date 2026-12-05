@@ -125,7 +125,7 @@ th{font-weight:600;color:var(--mute)}
   <div><h2 data-t="n3t"></h2><p data-t="n3a"></p><p data-t="n3b"></p></div>
 </div></div>
 
-<script src="moteur.js"></script>
+<script src="moteur.js?v=3"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
@@ -275,6 +275,9 @@ function lien() {
 let tmr = null;
 function maj() { syncControles(); lien(); clearTimeout(tmr); tmr = setTimeout(calculer, 60); }
 function calculer() {
+  try { calculer0(); } catch (e) { $("res").innerHTML = `<p class="load">${esc(t("erreur") + e.message)}</p>`; }
+}
+function calculer0() {
   const sc = scen(), x = [st.S, st.H, st.R, st.W, st.O];
   res = Moteur.chaine(M, met, st.P, ...x, null, sc);
   cmp = PERS.map((P) => P === st.P ? res : Moteur.chaine(M, met, P, ...x, null, sc));
