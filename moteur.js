@@ -161,11 +161,18 @@
   }
 
   // ───────────────────────── set-point simulation (as Modele5R3C.simuler_consigne) ─────────────────────────
-  function simuler(m, p, u, met, K) {
+  // scen : consignes de l'utilisateur {occ, red, froid} (°C). Le profil TRNSYS vaut 20 (occupé) / 16 (réduit), froid 23.
+  function simuler(m, p, u, met, K, scen) {
     const n = met.n, ts = met.ts, ih = IX.Q_hc, c = met.col;
+    const sc = scen || { occ: 20, red: 16, froid: 23 };
+    const cons = (v) => (v < -50 ? v : v > 18 ? sc.occ : sc.red);
+    // présence choisie par l'utilisateur (Uint8Array, 1 = présent) : consigne et renouvellement d'air de présence
+    const pres = sc.presence || null, achP = sc.ach_pres ?? 0.87, achA = sc.ach_abs ?? 0.37;
+    const achk = (k) => (pres ? (pres[k] ? achP : achA) : c.ach[k]);
+    const tsetk = (k) => (pres ? (pres[k] ? sc.occ : sc.red) : cons(c.Tset[k]));
     const lev = new Int32Array(n), niv = [], mats = [];
     for (let k = 0; k < n; k++) {
-      const H = Math.round(K.RHO_C_AIR * m.V * c.ach[k] * 1e6) / 1e6;
+      const H = Math.round(K.RHO_C_AIR * m.V * achk(k) * 1e6) / 1e6;
       let i = niv.indexOf(H); if (i < 0) { niv.push(H); i = niv.length - 1; mats.push(discretiser(m, p, ts, H)); }
       lev[k] = i;
     }
@@ -176,11 +183,11 @@
       const { Ad, Bd } = mats[lev[k]];
       for (let j = 0; j < 7; j++) uk[j] = j === ih ? 0 : u[j][k];
       const zf = [0, 1, 2].map((i) => Ad[i][0] * z[0] + Ad[i][1] * z[1] + Ad[i][2] * z[2] + Bd[i].reduce((s, b, j) => s + b * uk[j], 0));
-      const kk = Math.min(k + 1, n - 1), Ts = c.Tset[kk];
+      const kk = Math.min(k + 1, n - 1), Ts = tsetk(kk);
       if (Ts > -50 && zf[0] < Ts + 273.15) {
         const q = (Ts + 273.15 - zf[0]) / Bd[0][ih]; for (let i = 0; i < 3; i++) zf[i] += Bd[i][ih] * q; Q[k] = q;
       } else {
-        const Tc = c.Tcool[kk];
+        const Tc = c.Tcool[kk] < 90 ? sc.froid : c.Tcool[kk];
         if (Tc < 90 && zf[0] > Tc + 273.15) { const q = (Tc + 273.15 - zf[0]) / Bd[0][ih]; for (let i = 0; i < 3; i++) zf[i] += Bd[i][ih] * q; Q[k] = q; }
       }
       z = zf;
@@ -216,14 +223,25 @@
     return { n, ts: meta.ts, t, col, Id: meta.azimuts.map((a) => col["Id_" + a]) };
   }
 
-  function chaine(M, met, P, S, H, R, W, O, pForce) {
+  function chaine(M, met, P, S, H, R, W, O, pForce, scen) {
     const per = M.periodes[P], K = M.constantes, t0 = (typeof performance !== "undefined" ? performance : Date).now();
     const pr = predire(per.reseau, S, H, R, W, O), t1 = (typeof performance !== "undefined" ? performance : Date).now();
     const th = batiment(S, H, R, W, per), m = modele(th, K), u = entreesModele(th, per, O, met, K);
-    const p = pForce || pr.p, sim = simuler(m, p, u, met, K), t2 = (typeof performance !== "undefined" ? performance : Date).now();
+    const p = pForce || pr.p, sim = simuler(m, p, u, met, K, scen), t2 = (typeof performance !== "undefined" ? performance : Date).now();
     return { p, dispersion: pr.dispersion, th, m, u, sim, bilan: bilan(sim, met), ms_reseau: t1 - t0, ms_simulation: t2 - t1 };
   }
 
-  const api = { ENTREES, IX, entrees, predire, batiment, modele, matrices, discretiser, entreesModele, simuler, bilan, preparerMeteo, chaine };
+  // profil de présence : pl = {wd: [[a,b],…], we: [[a,b],…]} en heures ; jour 0 = 1er janvier, week-end = jours 2 et 3 (mod 7)
+  // (reproduit exactement le profil de la base : semaine 6–8 h et 18–22 h, week-end 9–24 h)
+  function presence(pl, met) {
+    const n = met.n, p = new Uint8Array(n);
+    for (let k = 0; k < n; k++) {
+      const t = met.t[k], d = Math.floor(t / 24) % 7, h = t - 24 * Math.floor(t / 24), we = d === 2 || d === 3;
+      for (const [a, b] of (we ? pl.we : pl.wd)) if (h >= a && h < b) { p[k] = 1; break; }
+    }
+    return p;
+  }
+
+  const api = { presence, ENTREES, IX, entrees, predire, batiment, modele, matrices, discretiser, entreesModele, simuler, bilan, preparerMeteo, chaine };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else racine.Moteur = api;
 })(typeof window !== "undefined" ? window : globalThis);
