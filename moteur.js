@@ -61,14 +61,19 @@
     const we = A_env * ab, wp = A_pl * ab, wi = A_int * ab;
     m.f_m = (we + wi) / (we + wp + wi); m.f_pl = wp / (we + wp + wi);
     m.a_verre = Math.max(th.g_sur_Tsol - 1, 0);
-    const sm = th.s_m, sf = th.s_f;                                   // Norton (inside)
-    m.a_verre += (1 - sm) * m.f_m + (1 - sf) * m.f_pl;
+    const sm = th.s_m, sf = th.s_f;
+    // solar lost through the windows, applied BEFORE the Norton split so that the shares sum to 1
+    // (as rc5r3c/modele.py of chaine_5R3C_tabula_bilan, 07/12)
+    if (th.A_fen > 0) {
+      // window absorptance seen from inside, MEASURED in TRNSYS (chaine_5R3C_tabula_phi, 08/12): 0.4531 + 0.1645 tau_hem
+      const aop = th.A_env_opaque * ab + A_pl * ab + A_int * ab, af = 0.4531 + 0.1645 * th.tau_hem;
+      m.phi = aop / (aop + af * th.A_fen);
+      m.f_m *= m.phi; m.f_pl *= m.phi; m.a_verre += (1 - m.phi) * (ALPHA_FEN - TAU_REF) / af;   // pane absorption (0.089) to the air
+    } else m.phi = 1;
+    m.a_verre += (1 - sm) * m.f_m + (1 - sf) * m.f_pl;                // Norton (inside)
     m.f_m *= sm; m.f_pl *= sf;
     m.r_air = (1 - sm) * m.r_m + (1 - sf) * m.r_pl; m.r_m *= sm; m.r_pl *= sf;
-    if (th.A_fen > 0) {                                               // solar lost through the windows (v3)
-      const aop = th.A_env_opaque * ab + A_pl * ab + A_int * ab, af = th.tau_hem + (ALPHA_FEN - TAU_REF);
-      m.phi = aop / (aop + af * th.A_fen);
-      m.f_m *= m.phi; m.f_pl *= m.phi; m.a_verre += (1 - m.phi) * (af - th.tau_hem) / af;
+    if (th.A_fen > 0) {
       // radiative coupling of the windows (star air / mass / slab / outside -> triangle)
       const Aw = th.A_fen, gf = 1 / th.R_fen, hc = K.H_C_FEN, hr = K.H_R_FEN;
       const Rg = Math.max(1 / gf - 1 / (Aw * (hc + hr)), 1e-6);
@@ -76,7 +81,7 @@
       const G = { air: Aw * (hc + hr * ((1 - sm) * wm + (1 - sf) * wpp)), m: Aw * hr * sm * wm, p: Aw * hr * sf * wpp, ext: 1 / Rg };
       const St = G.air + G.m + G.p + G.ext, g = (i, j) => G[i] * G[j] / St;
       m.fen = { ae: g("air", "ext"), me: g("m", "ext"), pe: g("p", "ext"), am: g("air", "m"), ap: g("air", "p"), mp: g("m", "p") };
-    } else { m.phi = 1; m.fen = null; }
+    } else { m.fen = null; }
     return m;
   }
 
@@ -177,13 +182,15 @@
       lev[k] = i;
     }
     let z = [288.15, 288.15, 288.15];
-    const T = new Float64Array(n), Q = new Float64Array(n), uk = new Array(7).fill(0);
+    const T = new Float64Array(n), Q = new Float64Array(n), Tm = new Float64Array(n), Tf = new Float64Array(n), uk = new Array(7).fill(0);
+    const ACH = new Float32Array(n), SH = new Float32Array(n), SC = new Float32Array(n);   // for export
     for (let k = 0; k < n; k++) {
-      T[k] = z[0];
+      T[k] = z[0]; Tm[k] = z[1]; Tf[k] = z[2];
       const { Ad, Bd } = mats[lev[k]];
       for (let j = 0; j < 7; j++) uk[j] = j === ih ? 0 : u[j][k];
       const zf = [0, 1, 2].map((i) => Ad[i][0] * z[0] + Ad[i][1] * z[1] + Ad[i][2] * z[2] + Bd[i].reduce((s, b, j) => s + b * uk[j], 0));
       const kk = Math.min(k + 1, n - 1), Ts = tsetk(kk);
+      ACH[k] = achk(k); SH[k] = Ts; SC[k] = c.Tcool[kk] < 90 ? sc.froid : c.Tcool[kk];
       if (Ts > -50 && zf[0] < Ts + 273.15) {
         const q = (Ts + 273.15 - zf[0]) / Bd[0][ih]; for (let i = 0; i < 3; i++) zf[i] += Bd[i][ih] * q; Q[k] = q;
       } else {
@@ -192,7 +199,7 @@
       }
       z = zf;
     }
-    return { T, Q };
+    return { T, Q, Tm, Tf, ACH, SH, SC };
   }
 
   // ───────────────────────── indicators ─────────────────────────

@@ -45,8 +45,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 hr{border:0;border-top:1px solid var(--line);margin:18px 0 14px}
 select,.lien{font:inherit;font-size:15px;width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .lien{font-size:13px;margin-top:6px}
-.pres{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:6px 8px;align-items:center;font-size:14px}
-.pres select{padding:6px 4px;font-size:14px}
+.pres{display:grid;grid-template-columns:2.4em repeat(24,minmax(0,1fr));gap:2px;align-items:center;font-size:12px;user-select:none;touch-action:none}
+.pres span{color:var(--mute)}
+.pres .hh{font-size:10px;color:var(--mute);text-align:left;white-space:nowrap;overflow:visible}
+.pres button{all:unset;box-sizing:border-box;height:18px;border-radius:2px;background:var(--line);cursor:pointer}
+.pres button.on{background:var(--heat)}
+.pres button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.pacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pacts button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;cursor:pointer;min-height:36px}
 .duo{display:flex;gap:4px;align-items:center}
 .ruban{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:1px;margin:2px 0 0;height:10px}
 .ruban i{background:var(--line)}.ruban i.on{background:var(--heat)}
@@ -80,6 +86,12 @@ th{font-weight:600;color:var(--mute)}
 .load{padding:40px 0;color:var(--mute)}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:24px;font-size:15px}
 .notes p{margin:4px 0}
+.export{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.foot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.logos{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.logos img{display:block;height:auto;background:#fff;border-radius:6px;padding:6px}
+.foot p{margin:4px 0;font-size:14px;color:var(--mute)}.foot a{color:var(--ink)}
+@media(max-width:900px){.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.per{grid-template-columns:repeat(2,minmax(0,1fr))}.top{flex-direction:column-reverse}}
 </style>
@@ -100,6 +112,10 @@ th{font-weight:600;color:var(--mute)}
     <div class="f"><label for="W"><span data-t="W"></span><output id="oW"></output></label><input type="range" id="W" min="0.1" max="0.6" step="0.01"></div>
     <div class="f"><label for="O"><span data-t="O"></span><output id="oO"></output></label><input type="range" id="O" min="0" max="359" step="1"></div>
     <hr>
+    <h3 data-t="climat"></h3>
+    <div class="f"><label for="ville" data-t="ville"></label><select id="ville"></select></div>
+    <div class="f"><label for="scen" data-t="scenario"></label><select id="scen"></select><p class="note" id="cnote"></p></div>
+    <hr>
     <h3 data-t="consignes"></h3>
     <div class="f"><label for="occ"><span data-t="occ"></span><output id="oocc"></output></label><input type="range" id="occ" min="16" max="24" step="0.5"></div>
     <div class="f"><label for="red"><span data-t="red"></span><output id="ored"></output></label><input type="range" id="red" min="10" max="20" step="0.5"></div>
@@ -107,7 +123,8 @@ th{font-weight:600;color:var(--mute)}
     <hr>
     <h3 data-t="presence"></h3>
     <div class="f"><label for="preset" data-t="profil"></label><select id="preset"></select></div>
-    <div class="pres" id="pres"></div>
+    <div class="pres" id="pres" role="grid"></div>
+    <div class="pacts"><button type="button" id="copLun" data-t="copLun"></button><button type="button" id="vider" data-t="vider"></button></div>
     <p class="note" id="hpres"></p>
     <hr>
     <div class="f"><label for="test" data-t="test"></label><select id="test"><option value="" data-t="choisir"></option></select><p class="note" data-t="testnote"></p></div>
@@ -125,7 +142,20 @@ th{font-weight:600;color:var(--mute)}
   <div><h2 data-t="n3t"></h2><p data-t="n3a"></p><p data-t="n3b"></p></div>
 </div></div>
 
-<script src="moteur.js?v=3"></script>
+<footer class="band"><div class="wrap foot">
+  <div>
+    <h2 data-t="contactT"></h2>
+    <p><span data-t="contact"></span> <a href="mailto:antoine.dumont@umons.ac.be">antoine.dumont@umons.ac.be</a></p>
+    <p data-t="equipe"></p>
+    <p data-t="financement"></p>
+  </div>
+  <div class="logos">
+    <img src="logos/iles.png" width="96" height="108" alt="ILES – Integrated Local Energy Systems">
+    <img src="logos/umons.png" width="140" height="48" alt="UMONS – Université de Mons">
+    <img src="logos/feder.png" width="250" height="75" alt="En mieux – Cofinancé par l'Union européenne – Wallonie">
+  </div>
+</div></footer>
+<script src="moteur.js?v=6"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
@@ -137,22 +167,42 @@ const PNOM = ["R1","R2","R3","R4","C_in","C_env","C_fl"];
 const PUNIT = ["K/kW","K/kW","K/kW","K/kW","kWh/K","kWh/K","kWh/K"];
 const PSC = [1e3,1e3,1e3,1e3,1e-3,1e-3,1e-3];
 const SEM = [14, 98, 190, 280];
-const PRESETS = [{ wd: [[6, 8], [18, 22]], we: [[9, 24], [0, 0]] }, { wd: [[7, 23], [0, 0]], we: [[8, 24], [0, 0]] },
-  { wd: [[0, 24], [0, 0]], we: [[0, 24], [0, 0]] }, { wd: [[6, 7], [19, 23]], we: [[9, 24], [0, 0]] }];
+// presence: 7 days (Monday..Sunday) x 24 hours, 1 = at home. Weather timeline: day 0 = Thursday, days 2 and 3 = weekend.
+const plage = (...pl) => Array.from({ length: 24 }, (_, h) => pl.some(([a, b]) => h >= a && h < b) ? 1 : 0);
+const semaine = (wd, we) => [0, 1, 2, 3, 4, 5, 6].map((d) => (d < 5 ? wd : we).slice());
+const PRESETS = [semaine(plage([6, 8], [18, 22]), plage([9, 24])), semaine(plage([7, 23]), plage([8, 24])),
+  semaine(plage([0, 24]), plage([0, 24])), semaine(plage([6, 7], [19, 23]), plage([9, 24]))];
 const cl = (o) => JSON.parse(JSON.stringify(o));
-const DEF = { P: "P1", S: 137, H: 6, R: 1.12, W: 0.35, O: 0, occ: 20, red: 16, froid: 23, pl: cl(PRESETS[0]) };
+const VILLES = ["Uccle", "Arlon", "Charleroi", "Liege", "Mons", "Namur"];
+const SCENS = ["ERA5_hist_2006-2020", "MPI_hist_2006-2020", "MPI_ssp245_2041-2060", "MPI_ssp245_2081-2100", "MPI_ssp585_2041-2060", "MPI_ssp585_2081-2100"];
+const fichierMeteo = (v, k) => v === 0 ? "meteo.txt" : `meteo/${VILLES[v]}_${SCENS[k]}.txt`;
+const DEF = { P: "P1", S: 137, H: 6, R: 1.12, W: 0.35, O: 0, occ: 20, red: 16, froid: 23, pl: cl(PRESETS[0]), v: 0, k: 0 };
 const TX = {
  en: { titre: "Heating and cooling of a Belgian house from five descriptors",
-  intro: "Choose the construction period, the geometry and the set-points. The neural network of that period predicts the seven parameters of the 5R3C model, which then runs one year at Uccle with an ideal thermostat. No TRNSYS in this page: everything runs in your browser.",
+  intro: "Choose the construction period, the geometry, the climate and the set-points. The neural network of that period predicts the seven parameters of the 5R3C model, which then runs one year with an ideal thermostat. No TRNSYS in this page: everything runs in your browser.",
+  climat: "Climate", ville: "Location", scenario: "Period and scenario",
+  villes: ["Uccle (Meteonorm typical year)", "Arlon", "Charleroi", "Liège", "Mons", "Namur"],
+  scens: ["2006–2020, reanalysis (ERA5)", "2006–2020, climate model (MPI)", "2041–2060, SSP2-4.5 (MPI)", "2081–2100, SSP2-4.5 (MPI)", "2041–2060, SSP5-8.5 (MPI)", "2081–2100, SSP5-8.5 (MPI)"],
+  uccle1: "Typical year of the training database",
+  cnoteU: "The networks were trained with this climate.",
+  cnoteM: "Typical years (temperature criterion) from the regional model MAR, ULiège (Doutreloup and Fettweis 2021, CC BY 4.0). Compare future periods with 2006–2020 of the same climate model (MPI), not with ERA5.",
+  vsref: (h, c) => `Compared with 2006–2020 of the same climate model, at the same place: heating ${h}, cooling ${c}.`,
+  chargeM: "Loading the weather…",
+  contactT: "Contact", contact: "Questions, data or collaboration:",
+  equipe: "Antoine Dumont, Véronique Feldheim, Paul Lybaert. Thermal Engineering and Combustion Unit, Faculty of Engineering, University of Mons, Belgium.",
+  financement: "This research is funded by the project ILES_UMONS_technologies énergétiques et outils, part of the ILES (Integrated Local Energy Systems) FEDER-FTJ portfolio (“Une Wallonie orientée vers la transition juste”), co-funded by the European Union and Wallonia.",
+  exT: "Export", exS: "Files for the current house, climate, set-points and presence. CSV with comma separators and decimal points.",
+  exB: ["Parameters and results", "Time series, 15 min", "Time series, hourly", "Monthly balance"],
   periode: "Construction period", S: "Floor area S [m²]", H: "Height H [m]", R: "Aspect ratio R = L / l", W: "Window-to-wall ratio W", O: "Orientation O [°]",
   consignes: "Set-points", occ: "Heating, occupied [°C]", red: "Heating, night and absence [°C]", froid: "Cooling above [°C]",
   test: "Test building with a TRNSYS reference", choisir: "Choose one of the 100 test buildings…", testnote: "Never seen by the networks. Its TRNSYS result is shown for comparison (default set-points and presence only).",
-  presence: "Presence at home", profil: "Profile", jours: ["Weekdays", "Weekend"], de: "from", a: "to",
+  presence: "Presence at home", profil: "Profile", jours: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  copLun: "Copy Monday to Tuesday–Friday", vider: "Clear all", grille: "Click or drag over the hours to switch presence on or off.",
   presets: ["Database profile (morning and evening, weekend at home)", "Teleworking", "Home all day", "Long working days", "Custom"],
-  hsem: (h) => `Hours of presence (0–24). ${h} h per week at home. Heating set-point and ventilation (0.87 h⁻¹) follow presence.`,
+  hsem: (h) => `${h} h per week at home. Heating set-point and ventilation (0.87 h⁻¹) follow presence.`,
   copier: "Copy link", reset: "Reset", copie_ok: "Link copied.", copie_ko: "Select the link above and copy it.",
   plages: "Training ranges: S 50–200 m², H 3–9 m, R 0.25–2, W 0.10–0.60, O 0–359°. Rectangular house, four façades, flat roof, slab on ground.",
-  charge: "Loading the networks and the weather of Uccle…", erreur: "The data could not be loaded: ",
+  charge: "Loading the networks and the weather…", erreur: "The data could not be loaded: ",
   ann: ["before 1946","1946–1970","1971–1990","1991–2005","2006–2011","2012 onwards"], etage: (n) => n + (n > 1 ? " storeys" : " storey"),
   chaud: "Annual heating", froidA: "Annual cooling", surf: "Floor area · volume", temps: "Computing time", pointe: "peak", fen: "of windows",
   reseau: (a) => `network ${a} ms + one year of 5R3C`,
@@ -167,22 +217,36 @@ const TX = {
   th: ["Parameter","Links","Value","Unit","Spread of 5 nets"], desc: ["air ↔ mass node","mass node ↔ outside","air ↔ slab","slab ↔ ground","air and fast surfaces","envelope and internal mass","slab on ground"],
   rwin: (u) => `windows, fixed (U<sub>w</sub> ${u} W/m²K)`,
   n1t: "What runs here", n1a: "Six neural networks, one per TABULA construction period (Belgium, VITO 2014). Each is an ensemble of five networks trained on 500 TRNSYS houses and tested on 100 others: median parameter error about 1 %.",
-  n1b: "The 5R3C model applies the solar gains behind the indoor surface resistance (Norton's theorem) and accounts for the solar losses through the windows and for the radiative coupling of the windows with the walls. It is the same model as the Python implementation, rewritten in JavaScript and checked on 36 houses: heating within 0.04 %.",
-  n2t: "Scenario", n2a: "Weather of Uccle, 15-minute step. Presence hours are yours to choose; the database profile is 6–8 h and 18–22 h on weekdays, 9–24 h at the weekend. Air change 0.87 h⁻¹ when occupied, 0.37 h⁻¹ otherwise. No internal gains.",
+  n1b: "The 5R3C model applies the solar gains behind the indoor surface resistance (Norton's theorem) and accounts for the solar losses through the windows and for the radiative coupling of the windows with the walls. It is the same model as the Python implementation, rewritten in JavaScript and checked on 24 houses: heating within 0.06 %.",
+  n2t: "Scenario", n2a: "Weather at a 15-minute step; irradiance on the façades computed by TRNSYS (Perez sky model) from each weather file. Presence hours are yours to choose; the database profile is 6–8 h and 18–22 h on weekdays, 9–24 h at the weekend. Air change 0.87 h⁻¹ when occupied, 0.37 h⁻¹ otherwise. No internal gains.",
   n2b: "Solar gains come from the weather only, with the angular transmittance of each period's glazing. The set-points change the inputs only: the R and C parameters do not depend on them.",
-  n3t: "Accuracy against TRNSYS", n3a: "Identified parameters, default set-points: annual heating within 1.3 % for 90 % of houses in every period, cooling within 0.4 kWh/m², hourly peaks within about 5 %.",
+  n3t: "Accuracy against TRNSYS", n3a: "Identified parameters, default set-points: annual heating within 1.4 % for 90 % of houses in every period, cooling within 0.55 kWh/m², hourly peaks within about 5 %.",
   n3b: "Outside the training ranges the networks extrapolate and results are not reliable. Antoine Dumont, UMONS, 2026." },
  fr: { titre: "Chauffage et refroidissement d'une maison belge à partir de cinq descripteurs",
-  intro: "Choisissez la période de construction, la géométrie et les consignes. Le réseau de neurones de la période prédit les sept paramètres du modèle 5R3C, qui simule ensuite une année à Uccle avec un thermostat idéal. Aucun TRNSYS dans cette page : tout tourne dans votre navigateur.",
+  intro: "Choisissez la période de construction, la géométrie, le climat et les consignes. Le réseau de neurones de la période prédit les sept paramètres du modèle 5R3C, qui simule ensuite une année avec un thermostat idéal. Aucun TRNSYS dans cette page : tout tourne dans votre navigateur.",
+  climat: "Climat", ville: "Lieu", scenario: "Période et scénario",
+  villes: ["Uccle (année type Meteonorm)", "Arlon", "Charleroi", "Liège", "Mons", "Namur"],
+  scens: ["2006–2020, réanalyse (ERA5)", "2006–2020, modèle climatique (MPI)", "2041–2060, SSP2-4.5 (MPI)", "2081–2100, SSP2-4.5 (MPI)", "2041–2060, SSP5-8.5 (MPI)", "2081–2100, SSP5-8.5 (MPI)"],
+  uccle1: "Année type de la base d'apprentissage",
+  cnoteU: "Les réseaux ont été entraînés avec ce climat.",
+  cnoteM: "Années types (critère température) du modèle régional MAR, ULiège (Doutreloup et Fettweis 2021, CC BY 4.0). Comparer les périodes futures à 2006–2020 du même modèle climatique (MPI), pas à ERA5.",
+  vsref: (h, c) => `Par rapport à 2006–2020 du même modèle climatique, au même endroit : chauffage ${h}, refroidissement ${c}.`,
+  chargeM: "Chargement de la météo…",
+  contactT: "Contact", contact: "Questions, données ou collaboration :",
+  equipe: "Antoine Dumont, Véronique Feldheim, Paul Lybaert. Service de Thermique et Combustion, Faculté Polytechnique, Université de Mons, Belgique.",
+  financement: "Cette recherche est financée par le projet ILES_UMONS_technologies énergétiques et outils du portefeuille ILES (Integrated Local Energy Systems) FEDER-FTJ (« Une Wallonie orientée vers la transition juste »), cofinancé par l'Union européenne et la Wallonie.",
+  exT: "Export", exS: "Fichiers de la maison, du climat, des consignes et de la présence choisis. CSV avec séparateur point-virgule et virgule décimale (Excel en français).",
+  exB: ["Paramètres et résultats", "Série temporelle, 15 min", "Série temporelle, horaire", "Bilan mensuel"],
   periode: "Période de construction", S: "Surface au sol S [m²]", H: "Hauteur H [m]", R: "Allongement R = L / l", W: "Taux de vitrage W", O: "Orientation O [°]",
   consignes: "Consignes", occ: "Chauffage, présence [°C]", red: "Chauffage, nuit et absence [°C]", froid: "Refroidissement au-delà de [°C]",
   test: "Bâtiment de test avec référence TRNSYS", choisir: "Choisir un des 100 bâtiments de test…", testnote: "Jamais vu par les réseaux. Son résultat TRNSYS est affiché pour comparaison (consignes et présence par défaut seulement).",
-  presence: "Présence à la maison", profil: "Profil", jours: ["Semaine", "Week-end"], de: "de", a: "à",
+  presence: "Présence à la maison", profil: "Profil", jours: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
+  copLun: "Copier lundi sur mardi–vendredi", vider: "Tout effacer", grille: "Cliquez ou glissez sur les heures pour activer ou retirer la présence.",
   presets: ["Profil de la base (matin et soir, week-end à la maison)", "Télétravail", "Toute la journée", "Longues journées de travail", "Personnalisé"],
-  hsem: (h) => `Heures de présence (0–24). ${h} h par semaine à la maison. La consigne de chauffage et la ventilation (0,87 h⁻¹) suivent la présence.`,
+  hsem: (h) => `${h} h par semaine à la maison. La consigne de chauffage et la ventilation (0,87 h⁻¹) suivent la présence.`,
   copier: "Copier le lien", reset: "Réinitialiser", copie_ok: "Lien copié.", copie_ko: "Sélectionnez le lien ci-dessus et copiez-le.",
   plages: "Plages d'apprentissage : S 50–200 m², H 3–9 m, R 0,25–2, W 0,10–0,60, O 0–359°. Maison rectangulaire, quatre façades, toit plat, dalle sur sol.",
-  charge: "Chargement des réseaux et de la météo d'Uccle…", erreur: "Les données n'ont pas pu être chargées : ",
+  charge: "Chargement des réseaux et de la météo…", erreur: "Les données n'ont pas pu être chargées : ",
   ann: ["avant 1946","1946–1970","1971–1990","1991–2005","2006–2011","à partir de 2012"], etage: (n) => n + (n > 1 ? " niveaux" : " niveau"),
   chaud: "Chauffage annuel", froidA: "Refroidissement annuel", surf: "Surface de plancher · volume", temps: "Temps de calcul", pointe: "pointe", fen: "de fenêtres",
   reseau: (a) => `réseau ${a} ms + une année de 5R3C`,
@@ -197,33 +261,51 @@ const TX = {
   th: ["Paramètre","Relie","Valeur","Unité","Dispersion des 5 réseaux"], desc: ["air ↔ nœud de masse","nœud de masse ↔ extérieur","air ↔ dalle","dalle ↔ sol","air et surfaces rapides","enveloppe et masses internes","dalle sur sol"],
   rwin: (u) => `fenêtres, fixe (U<sub>w</sub> ${u} W/m²K)`,
   n1t: "Ce qui tourne ici", n1a: "Six réseaux de neurones, un par période de construction TABULA (Belgique, VITO 2014). Chacun est un ensemble de cinq réseaux entraînés sur 500 maisons TRNSYS et testés sur 100 autres : erreur médiane sur les paramètres d'environ 1 %.",
-  n1b: "Le modèle 5R3C applique les gains solaires derrière la résistance superficielle intérieure (théorème de Norton) et tient compte des pertes solaires par les fenêtres et du couplage radiatif des fenêtres avec les parois. C'est le même modèle que l'implémentation Python, réécrit en JavaScript et vérifié sur 36 maisons : chauffage à 0,04 % près.",
-  n2t: "Scénario", n2a: "Météo d'Uccle, pas de 15 minutes. Les heures de présence sont à choisir ; le profil de la base est 6–8 h et 18–22 h en semaine, 9–24 h le week-end. Renouvellement d'air 0,87 h⁻¹ en présence, 0,37 h⁻¹ sinon. Pas de gains internes.",
+  n1b: "Le modèle 5R3C applique les gains solaires derrière la résistance superficielle intérieure (théorème de Norton) et tient compte des pertes solaires par les fenêtres et du couplage radiatif des fenêtres avec les parois. C'est le même modèle que l'implémentation Python, réécrit en JavaScript et vérifié sur 24 maisons : chauffage à 0,06 % près.",
+  n2t: "Scénario", n2a: "Météo au pas de 15 minutes ; irradiance des façades calculée par TRNSYS (ciel de Perez) à partir de chaque fichier météo. Les heures de présence sont à choisir ; le profil de la base est 6–8 h et 18–22 h en semaine, 9–24 h le week-end. Renouvellement d'air 0,87 h⁻¹ en présence, 0,37 h⁻¹ sinon. Pas de gains internes.",
   n2b: "Les gains solaires viennent de la météo seule, avec la transmittance angulaire du vitrage de chaque période. Les consignes ne changent que les entrées : les paramètres R et C n'en dépendent pas.",
-  n3t: "Précision face à TRNSYS", n3a: "Paramètres identifiés, consignes par défaut : chauffage annuel à 1,3 % près pour 90 % des maisons dans chaque période, refroidissement à 0,4 kWh/m² près, pointes horaires à environ 5 % près.",
+  n3t: "Précision face à TRNSYS", n3a: "Paramètres identifiés, consignes par défaut : chauffage annuel à 1,4 % près pour 90 % des maisons dans chaque période, refroidissement à 0,55 kWh/m² près, pointes horaires à environ 5 % près.",
   n3b: "En dehors des plages d'apprentissage, les réseaux extrapolent et les résultats ne sont pas fiables. Antoine Dumont, UMONS, 2026." } };
-let L = "en", M, met, REF = {}, st = cl(DEF), presCache = { k: "", p: null }, res = null, cmp = null, m1 = null, sem = 0;
+let rf = null;
+let L = "en", M, met, metRef = null, METEO = new Map(), REF = {}, st = cl(DEF), presCache = { k: "", p: null }, res = null, cmp = null, m1 = null, sem = 0;
 const t = (k) => TX[L][k];
 const nom = (s) => `S${+s.S}_H${+s.H}_R${+s.R}_W${+s.W}_O${+s.O}`;
 const fmt = (v, d = 0) => v.toLocaleString(L === "fr" ? "fr-BE" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
 const plKey = (pl) => JSON.stringify(pl);
 const iPreset = () => { const k = plKey(st.pl); const i = PRESETS.findIndex((p) => plKey(p) === k); return i < 0 ? 4 : i; };
-function presence() { const k = plKey(st.pl); if (presCache.k !== k) presCache = { k, p: Moteur.presence({ wd: st.pl.wd.filter(([a, b]) => b > a), we: st.pl.we.filter(([a, b]) => b > a) }, met) }; return presCache.p; }
+function presenceDe(pl, m) {        // grid (Mon..Sun) -> 0/1 per time step; weather day d (0 = Thursday) -> Monday-based (d + 3) % 7
+  const n = m.n, p = new Uint8Array(n);
+  for (let k = 0; k < n; k++) { const t = m.t[k], d = Math.floor(t / 24), h = Math.floor(t - 24 * d + 1e-9) % 24; p[k] = pl[(d + 3) % 7][h]; }
+  return p;
+}
+function presence() { const k = plKey(st.pl); if (presCache.k !== k) presCache = { k, p: presenceDe(st.pl, met) }; return presCache.p; }
 const scen = () => ({ occ: st.occ, red: Math.min(st.red, st.occ), froid: st.froid, presence: presence() });
 const defaut = () => st.occ === 20 && st.red === 16 && st.froid === 23 && iPreset() === 0;
-const hSem = () => { const s = (l) => Array.from({ length: 24 }, (_, h) => l.some(([x, y]) => h >= x && h < y)).filter(Boolean).length; return 5 * s(st.pl.wd) + 2 * s(st.pl.we); };
+const hSem = () => st.pl.reduce((s, j) => s + j.reduce((a, b) => a + b, 0), 0);
 
+function remplirClimat() {
+  $("ville").innerHTML = t("villes").map((v, i) => `<option value="${i}">${v}</option>`).join("");
+  $("scen").innerHTML = st.v === 0 ? `<option value="0">${t("uccle1")}</option>` : t("scens").map((v, i) => `<option value="${i}">${v}</option>`).join("");
+  $("ville").value = st.v; $("scen").value = st.v === 0 ? 0 : st.k;
+  $("cnote").textContent = st.v === 0 ? t("cnoteU") : t("cnoteM");
+}
+function chargerMeteo(f) {
+  if (!METEO.has(f)) METEO.set(f, fetch(f).then((x) => { if (!x.ok) throw new Error(f + " " + x.status); return x.text(); }).then((s) => {
+    const z = atob(s.trim()), u = new Uint8Array(z.length); for (let i = 0; i < z.length; i++) u[i] = z.charCodeAt(i);
+    return Moteur.preparerMeteo(META, u.buffer); }));
+  return METEO.get(f);
+}
 function langue(l) {
   L = l; document.documentElement.lang = l;
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === l));
   $("per").innerHTML = PERS.map((p, i) => `<button type="button" data-p="${p}" aria-pressed="false"><b>${p}</b>${t("ann")[i]}</button>`).join("");
   $("H").innerHTML = [3, 6, 9].map((h) => `<button type="button" data-h="${h}" aria-pressed="false"><b>${h} m</b>${t("etage")(h / 3)}</button>`).join("");
+  remplirClimat();
   $("preset").innerHTML = t("presets").map((p, i) => `<option value="${i}">${p}</option>`).join("");
-  const opt = Array.from({ length: 25 }, (_, h) => `<option value="${h}">${h}</option>`).join("");
-  $("pres").innerHTML = ["wd", "we"].map((j, ij) => `<span>${t("jours")[ij]}</span>` + [0, 1].map((i) =>
-    `<span class="duo"><select data-j="${j}" data-i="${i}" data-b="0" aria-label="${t("jours")[ij]} ${i + 1} ${t("de")}">${opt}</select><select data-j="${j}" data-i="${i}" data-b="1" aria-label="${t("jours")[ij]} ${i + 1} ${t("a")}">${opt}</select></span>`).join("")
-    + `<span></span><div class="ruban" id="rb_${j}" style="grid-column:2 / 4"></div>`).join("");
+  $("pres").innerHTML = `<span></span>` + Array.from({ length: 24 }, (_, h) => `<span class="hh">${h % 6 === 0 ? h : ""}</span>`).join("")
+    + t("jours").map((jn, d) => `<span>${jn}</span>` + Array.from({ length: 24 }, (_, h) => `<button type="button" data-d="${d}" data-h="${h}" aria-label="${jn} ${h}:00–${h + 1}:00" aria-pressed="false"></button>`).join("")).join("");
+  $("pres").title = t("grille");
   if (res) { syncControles(); afficher(); } else if (met) syncControles();
 }
 function controles() {
@@ -231,13 +313,24 @@ function controles() {
   $("per").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.P = b.dataset.p; maj(); } };
   $("H").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.H = +b.dataset.h; maj(); } };
   for (const k of ["S", "R", "W", "O", "occ", "red", "froid"]) $(k).oninput = () => { st[k] = +$(k).value; maj(); };
+  $("ville").onchange = () => { st.v = +$("ville").value; if (st.v > 0 && !st.k) st.k = 1; remplirClimat(); maj(); };
+  $("scen").onchange = () => { st.k = st.v === 0 ? 0 : +$("scen").value; maj(); };
   $("preset").onchange = () => { const i = +$("preset").value; if (i < 4) { st.pl = cl(PRESETS[i]); maj(); } };
-  $("pres").onchange = (e) => { const s = e.target.closest("select"); if (!s) return; st.pl[s.dataset.j][+s.dataset.i][+s.dataset.b] = +s.value; maj(); };
+  let peint = null;                    // drag painting: value set by the first cell
+  const cell = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest ? el.closest("#pres button") : null; };
+  const poser = (b) => { if (!b || peint === null) return; const d = +b.dataset.d, h = +b.dataset.h; if (st.pl[d][h] !== peint) { st.pl[d][h] = peint; b.classList.toggle("on", !!peint); b.setAttribute("aria-pressed", !!peint); } };
+  $("pres").addEventListener("pointerdown", (e) => { const b = e.target.closest("button"); if (!b) return; e.preventDefault(); peint = st.pl[+b.dataset.d][+b.dataset.h] ? 0 : 1; poser(b); });
+  window.addEventListener("pointermove", (e) => { if (peint !== null) poser(cell(e)); });
+  window.addEventListener("pointerup", () => { if (peint !== null) { peint = null; maj(); } });
+  $("pres").addEventListener("keydown", (e) => { const b = e.target.closest("button"); if (b && (e.key === " " || e.key === "Enter")) { e.preventDefault(); const d = +b.dataset.d, h = +b.dataset.h; st.pl[d][h] = 1 - st.pl[d][h]; maj(); } });
+  $("copLun").onclick = () => { for (let d = 1; d < 5; d++) st.pl[d] = st.pl[0].slice(); maj(); };
+  $("vider").onclick = () => { st.pl = st.pl.map(() => Array(24).fill(0)); maj(); };
   $("test").onchange = () => { const v = $("test").value; if (!v) return; [st.S, st.H, st.R, st.W, st.O] = v.match(/S([\d.]+)_H([\d.]+)_R([\d.]+)_W([\d.]+)_O([\d.]+)/).slice(1).map(Number); maj(); };
   $("reset").onclick = () => { st = cl(DEF); $("test").value = ""; maj(); };
   $("copier").onclick = async () => { try { await navigator.clipboard.writeText($("lien").value); $("copie").textContent = t("copie_ok"); } catch (e) { $("lien").select(); $("copie").textContent = t("copie_ko"); } };
 }
 function syncControles() {
+  remplirClimat();
   document.querySelectorAll("#per button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === st.P));
   document.querySelectorAll("#H button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.h === st.H));
   for (const k of ["S", "R", "W", "O", "occ", "red", "froid"]) $(k).value = st[k];
@@ -245,8 +338,7 @@ function syncControles() {
   $("oocc").textContent = fmt(st.occ, 1); $("ored").textContent = fmt(Math.min(st.red, st.occ), 1); $("ofroid").textContent = fmt(st.froid, 1);
   if ($("test").value && $("test").value !== nom(st)) $("test").value = "";
   $("preset").value = iPreset();
-  document.querySelectorAll("#pres select").forEach((s) => { s.value = st.pl[s.dataset.j][+s.dataset.i][+s.dataset.b]; });
-  for (const j of ["wd", "we"]) $("rb_" + j).innerHTML = Array.from({ length: 24 }, (_, h) => `<i class="${st.pl[j].some(([a, b]) => h >= a && h < b) ? "on" : ""}"></i>`).join("");
+  document.querySelectorAll("#pres button").forEach((b) => { const on = !!st.pl[+b.dataset.d][+b.dataset.h]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   $("hpres").textContent = t("hsem")(fmt(hSem()));
 }
 // shareable link: #p1-s137-h6-r112-w35-o0-c200-n160-f230-fr (letters, digits and hyphens only)
@@ -254,7 +346,7 @@ const p2 = (v) => String(v).padStart(2, "0");
 const enc = (l) => l.map(([a, b]) => p2(a) + p2(b)).join("x");
 const dec = (s) => { const r = (s || "").split("x").slice(0, 2).map((q) => [Math.min(+q.slice(0, 2) || 0, 24), Math.min(+q.slice(2, 4) || 0, 24)]); while (r.length < 2) r.push([0, 0]); return r; };
 function hashDe() {
-  return `${st.P.toLowerCase()}-s${st.S}-h${st.H}-r${Math.round(st.R * 100)}-w${Math.round(st.W * 100)}-o${st.O}-c${st.occ * 10}-n${st.red * 10}-f${st.froid * 10}-wd${enc(st.pl.wd)}-we${enc(st.pl.we)}-${L}`;
+  return `${st.P.toLowerCase()}-s${st.S}-h${st.H}-r${Math.round(st.R * 100)}-w${Math.round(st.W * 100)}-o${st.O}-c${st.occ * 10}-n${st.red * 10}-f${st.froid * 10}-g${st.pl.map((j) => parseInt(j.slice().reverse().join(""), 2).toString(16).padStart(6, "0")).join("")}-v${st.v}-k${st.k}-${L}`;
 }
 function lireHash() {
   const h = (location.hash || "").slice(1).toLowerCase(); if (!h) return false;
@@ -264,7 +356,10 @@ function lireHash() {
          R: g(/-r(\d+)/, DEF.R, (v) => lim(v / 100, 0.25, 2)), W: g(/-w(\d+)/, DEF.W, (v) => lim(v / 100, 0.1, 0.6)), O: g(/-o(\d+)/, DEF.O, (v) => lim(v, 0, 359)),
          occ: g(/-c(\d+)/, DEF.occ, (v) => lim(v / 10, 16, 24)), red: g(/-n(\d+)/, DEF.red, (v) => lim(v / 10, 10, 20)), froid: g(/-f(\d+)/, DEF.froid, (v) => lim(v / 10, 22, 30)), pl: cl(DEF.pl) };
   const wd = h.match(/-wd([\dx]+)/), we = h.match(/-we([\dx]+)/);
-  if (wd) st.pl.wd = dec(wd[1]); if (we) st.pl.we = dec(we[1]);
+  if (wd || we) { const a = wd ? dec(wd[1]) : [[6, 8], [18, 22]], b = we ? dec(we[1]) : [[9, 24], [0, 0]]; st.pl = semaine(plage(...a), plage(...b)); }   // old links
+  const gg = h.match(/-g([0-9a-f]{42})(?=-|$)/);
+  if (gg) st.pl = Array.from({ length: 7 }, (_, d) => { const v = parseInt(gg[1].slice(6 * d, 6 * d + 6), 16); return Array.from({ length: 24 }, (_, hh) => (v >> hh) & 1); });
+  st.v = g(/-v([0-5])(?=-|$)/, 0, (v) => v); st.k = st.v === 0 ? 0 : g(/-k([0-5])(?=-|$)/, 1, (v) => v);
   const lg = h.match(/-(en|fr)$/); if (lg) L = lg[1];
   return true;
 }
@@ -274,19 +369,30 @@ function lien() {
 }
 let tmr = null;
 function maj() { syncControles(); lien(); clearTimeout(tmr); tmr = setTimeout(calculer, 60); }
-function calculer() {
-  try { calculer0(); } catch (e) { $("res").innerHTML = `<p class="load">${esc(t("erreur") + e.message)}</p>`; }
+let jeton = 0;
+async function calculer() {
+  const j = ++jeton, f = fichierMeteo(st.v, st.k);
+  try {
+    if (!METEO.has(f) && res) $("res").style.opacity = 0.45;
+    const m = await chargerMeteo(f);
+    const fr = st.v > 0 && st.k >= 2 ? await chargerMeteo(fichierMeteo(st.v, 1)) : null;
+    if (j !== jeton) return;
+    met = m; metRef = fr; presCache = { k: "", p: null };
+    $("res").style.opacity = 1; calculer0();
+  } catch (e) { $("res").style.opacity = 1; $("res").innerHTML = `<p class="load">${esc(t("erreur") + e.message)}</p>`; }
 }
 function calculer0() {
   const sc = scen(), x = [st.S, st.H, st.R, st.W, st.O];
   res = Moteur.chaine(M, met, st.P, ...x, null, sc);
   cmp = PERS.map((P) => P === st.P ? res : Moteur.chaine(M, met, P, ...x, null, sc));
   m1 = Moteur.chaine(M, met, st.P, ...x, res.p, { ...sc, occ: sc.occ - 1, red: sc.red - 1 });
+  rf = metRef ? Moteur.chaine(M, metRef, st.P, ...x, res.p, { ...sc, presence: presenceDe(st.pl, metRef) }) : null;
   afficher();
 }
 
 function afficher() {
-  const b = res.bilan, A = res.th.surface_plancher, ref = (REF[st.P] || {})[nom(st)];
+  const b = res.bilan, A = res.th.surface_plancher, ref = st.v === 0 ? (REF[st.P] || {})[nom(st)] : null;
+  const pc = (x, r) => r > 0 ? `${x >= r ? "+" : "−"}${fmt(Math.abs(100 * (x - r) / r), 0)} % (${fmt(r / A, 1)} → ${fmt(x / A, 1)} kWh/m²)` : "–";
   const ecart = (x, r) => `${x >= r ? "+" : ""}${fmt(100 * (x - r) / r, 1)} %`;
   const gain = b.chaud_kWh - m1.bilan.chaud_kWh, ann = t("ann")[PERS.indexOf(st.P)];
   $("res").innerHTML = `
@@ -296,6 +402,7 @@ function afficher() {
     <div class="fg"><span>${t("surf")}</span><div class="big">${fmt(A)} <small>m²</small></div><small>${fmt(st.S * st.H)} m³ · ${fmt(res.th.A_fen)} m² ${t("fen")}</small></div>
     <div class="fg"><span>${t("temps")}</span><div class="big">${fmt(res.ms_reseau + res.ms_simulation)} <small>ms</small></div><small>${t("reseau")(fmt(res.ms_reseau, 1))}</small></div>
   </div>
+  ${rf ? `<p class="ref">${t("vsref")(pc(b.chaud_kWh, rf.bilan.chaud_kWh), pc(b.froid_kWh, rf.bilan.froid_kWh))}</p>` : ""}
   <p class="ref h">${t("moins1")(fmt(100 * gain / b.chaud_kWh, 1), fmt(gain))}</p>
   ${ref ? `<p class="ref">${defaut() ? t("ref")(st.P, fmt(ref[2] / A), ecart(b.chaud_kWh, ref[2]), fmt(ref[3] / A, 1), ecart(b.froid_kWh, ref[3])) : t("refko")}</p>` : ""}
   <div class="two" style="margin-top:20px">
@@ -310,11 +417,66 @@ function afficher() {
     <div class="scroll"><table><thead><tr>${t("th").map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>
     ${res.p.map((v, i) => `<tr><td><b>${PNOM[i]}</b></td><td style="text-align:left">${t("desc")[i]}</td><td>${fmt(v * PSC[i], PSC[i] > 1 ? 3 : 1)}</td><td>${PUNIT[i]}</td><td>± ${fmt(res.dispersion[i], 1)} %</td></tr>`).join("")}
     <tr><td><b>R_win</b></td><td style="text-align:left">${t("rwin")(fmt(M.periodes[st.P].U_w, 1))}</td><td>${fmt(res.th.R_fen * 1e3, 3)}</td><td>K/kW</td><td>–</td></tr>
-    </tbody></table></div></section>`;
+    </tbody></table></div></section>
+  <section style="margin-top:22px"><h2>${t("exT")}</h2><p class="sub">${t("exS")}</p>
+    <div class="export">${t("exB").map((b, i) => `<button class="btn" type="button" data-ex="${i}">${b}</button>`).join("")}</div></section>`;
+  document.querySelectorAll("[data-ex]").forEach((b) => { b.onclick = () => exporter(+b.dataset.ex); });
   $("sem").onchange = (e) => { sem = +e.target.value; dessSem(); };
   dessPer(); dessMois(); dessSem();
 }
 
+// ───────── export (CSV) ─────────
+function telecharger(nom, txt) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + txt], { type: "text/csv;charset=utf-8" }));
+  a.download = nom; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+function versCSV(lignes) {
+  const fr = L === "fr", sep = fr ? ";" : ",";
+  const cel = (v) => typeof v === "number" ? (Number.isFinite(v) ? (fr ? String(+v.toPrecision(7)).replace(".", ",") : String(+v.toPrecision(7))) : "") : `"${String(v).replace(/"/g, '""')}"`;
+  return lignes.map((r) => r.map(cel).join(sep)).join("\r\n");
+}
+function base() { return `5R3C_${st.P}_${nom(st)}_${VILLES[st.v]}${st.v ? "_" + SCENS[st.k] : ""}`; }
+function exporter(i) {
+  const n = met.n, c = met.col, u = res.u, sim = res.sim, pr = presence(), A = res.th.surface_plancher, X = Moteur.IX;
+  const K = (v) => v - 273.15, b = res.bilan;
+  if (i === 0) {
+    const ann = t("ann")[PERS.indexOf(st.P)], clim = st.v === 0 ? t("villes")[0] : `${t("villes")[st.v]} – ${t("scens")[st.k]}`;
+    const L0 = [["key", "value", "unit"], ["tool", "5R3C Building Explorer", ""], ["link", $("lien").value, ""], ["date", new Date().toLocaleString(), ""],
+      ["construction_period", `${st.P} (${ann})`, ""], ["S_floor_footprint", st.S, "m2"], ["H_height", st.H, "m"], ["storeys", st.H / 3, "-"], ["R_aspect_ratio", st.R, "-"],
+      ["W_window_to_wall", st.W, "-"], ["O_orientation", st.O, "deg"], ["floor_area_total", A, "m2"], ["volume", st.S * st.H, "m3"], ["window_area", res.th.A_fen, "m2"],
+      ["climate", clim, ""], ["setpoint_heating_occupied", st.occ, "degC"], ["setpoint_heating_absent", Math.min(st.red, st.occ), "degC"], ["setpoint_cooling", st.froid, "degC"],
+      ["air_change_occupied", 0.87, "1/h"], ["air_change_absent", 0.37, "1/h"], ["internal_gains", 0, "W"], ["presence_hours_per_week", hSem(), "h"],
+      ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, j) => [`presence_${d}_hours_0-23`, st.pl[j].join(""), "1 = at home"])];
+    PNOM.forEach((p, j) => L0.push([p, res.p[j], j < 4 ? "K/W" : "Wh/K"], [p + "_spread_5_networks", res.dispersion[j], "%"]));
+    L0.push(["R_win", res.th.R_fen, "K/W"], ["U_w", M.periodes[st.P].U_w, "W/m2K"],
+      ["heating_annual", b.chaud_kWh, "kWh"], ["heating_annual_per_m2", b.chaud_kWh / A, "kWh/m2"], ["cooling_annual", b.froid_kWh, "kWh"],
+      ["cooling_annual_per_m2", b.froid_kWh / A, "kWh/m2"], ["heating_peak_1h", b.pointe_chaud_1h_kW, "kW"], ["cooling_peak_1h", b.pointe_froid_1h_kW, "kW"],
+      ["T_in_min", b.Tmin, "degC"], ["T_in_max", b.Tmax, "degC"]);
+    return telecharger(base() + "_parameters.csv", versCSV(L0));
+  }
+  if (i === 3) {
+    const L3 = [["month", "heating_kWh", "cooling_kWh", "heating_kWh_per_m2", "cooling_kWh_per_m2"]];
+    for (let m = 0; m < 12; m++) L3.push([m + 1, b.mensuel_chaud[m], b.mensuel_froid[m], b.mensuel_chaud[m] / A, b.mensuel_froid[m] / A]);
+    L3.push(["year", b.chaud_kWh, b.froid_kWh, b.chaud_kWh / A, b.froid_kWh / A]);
+    return telecharger(base() + "_monthly.csv", versCSV(L3));
+  }
+  const tete = ["time_h", "day", "hour", "presence", "T_ext_degC", "T_sky_degC", "I_horizontal_W_m2", "DNI_W_m2", "air_change_1_h", "setpoint_heating_degC",
+    "setpoint_cooling_degC", "Q_solar_transmitted_W", "Q_opaque_source_W", "Q_conv_windows_sky_W", "internal_gains_W", "T_in_degC", "T_mass_degC", "T_slab_degC",
+    "heating_W", "cooling_W"];
+  const ligne = (k) => [met.t[k], Math.floor(met.t[k] / 24) + 1, met.t[k] % 24, pr[k], c.T_ext[k], c.T_sky[k], c.I_h[k], c.DNI[k], sim.ACH[k], sim.SH[k], sim.SC[k],
+    u[X.Q_sol][k], u[X.Q_op][k], u[X.Q_conv][k], 0, K(sim.T[k]), K(sim.Tm[k]), K(sim.Tf[k]), Math.max(sim.Q[k], 0), Math.max(-sim.Q[k], 0)];
+  const out = [tete];
+  if (i === 1) { for (let k = 0; k < n - 1; k++) out.push(ligne(k)); return telecharger(base() + "_15min.csv", versCSV(out)); }
+  const nh = Math.round(1 / met.ts);
+  for (let k0 = 0; k0 + nh <= n - 1; k0 += nh) {
+    const acc = new Array(tete.length).fill(0);
+    for (let k = k0; k < k0 + nh; k++) ligne(k).forEach((v, j) => { acc[j] += v; });
+    const r = acc.map((v) => v / nh); r[0] = met.t[k0]; r[1] = Math.floor(met.t[k0] / 24) + 1; r[2] = met.t[k0] % 24;
+    out.push(r);
+  }
+  out[0] = tete.map((h) => h.replace(/_W$/, "_W_hourly_mean").replace("time_h", "hour_start_h"));
+  telecharger(base() + "_hourly.csv", versCSV(out));
+}
 function svgIn(id, f) {
   const s = $(id); if (!s) return;
   const draw = () => { const W = s.clientWidth, H = s.clientHeight; if (W > 0) s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${f(W, H)}</svg>`; };
@@ -323,7 +485,7 @@ function svgIn(id, f) {
 function dessPer() {
   svgIn("fper", (W, H) => {
     const A = res.th.surface_plancher, rows = cmp.map((r, i) => ({ P: PERS[i], a: t("ann")[i], h: r.bilan.chaud_kWh / A, c: r.bilan.froid_kWh / A }));
-    const Lm = W < 420 ? 34 : 136, R = 8, rh = (H - 10) / rows.length, mx = Math.max(...rows.map((r) => r.h + r.c)) * 1.2;
+    const Lm = W < 420 ? 34 : 136, R = W < 420 ? 34 : 78, rh = (H - 10) / rows.length, mx = Math.max(...rows.map((r) => r.h + r.c)) * 1.2;
     const x = (v) => Lm + v / mx * (W - Lm - R);
     return rows.map((r, i) => {
       const y = 5 + i * rh, bh = Math.min(26, rh * 0.62), sel = r.P === st.P;
@@ -382,10 +544,8 @@ async function demarrer() {
   if (!aHash && /^fr/i.test(navigator.language || "")) L = "fr";
   langue(L);
   try {
-    const [m, b, r] = await Promise.all([fetch("modele_web.json").then((x) => x.json()),
-      fetch("meteo.txt").then((x) => x.text()).then((s) => { const z = atob(s.trim()), u = new Uint8Array(z.length); for (let i = 0; i < z.length; i++) u[i] = z.charCodeAt(i); return u.buffer; }),
-      fetch("reference.json").then((x) => x.json())]);
-    M = m; met = Moteur.preparerMeteo(META, b);
+    const [m, r] = await Promise.all([fetch("modele_web.json").then((x) => x.json()), fetch("reference.json").then((x) => x.json())]);
+    M = m; met = await chargerMeteo(fichierMeteo(st.v, st.k));
     for (const P in r) { REF[P] = {}; for (const row of r[P]) REF[P][row[0]] = row; }
     const tests = r.P1.filter((x) => x[1] === "test").map((x) => x[0]).sort((a, c) => parseFloat(a.slice(1)) - parseFloat(c.slice(1)));
     $("test").insertAdjacentHTML("beforeend", tests.map((v) => `<option value="${esc(v)}">${esc(v.replace(/_/g, " "))}</option>`).join(""));
