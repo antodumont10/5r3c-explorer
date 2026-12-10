@@ -119,7 +119,16 @@ th{font-weight:600;color:var(--mute)}
     <h3 data-t="consignes"></h3>
     <div class="f"><label for="occ"><span data-t="occ"></span><output id="oocc"></output></label><input type="range" id="occ" min="16" max="24" step="0.5"></div>
     <div class="f"><label for="red"><span data-t="red"></span><output id="ored"></output></label><input type="range" id="red" min="10" max="20" step="0.5"></div>
-    <div class="f"><label for="froid"><span data-t="froid"></span><output id="ofroid"></output></label><input type="range" id="froid" min="22" max="30" step="0.5"></div>
+    <div class="f" id="fFroid"><label for="froid"><span data-t="froid"></span><output id="ofroid"></output></label><input type="range" id="froid" min="22" max="30" step="0.5"></div>
+    <hr>
+    <h3 data-t="ventT"></h3>
+    <div class="f"><span class="lab" data-t="ventSys"></span><div class="seg hs" id="mv"></div></div>
+    <div id="ventReg">
+      <div class="f"><label for="vp"><span data-t="vp"></span><output id="ovp"></output></label><input type="range" id="vp" min="0" max="2" step="0.05"></div>
+      <div class="f"><label for="va"><span data-t="va"></span><output id="ova"></output></label><input type="range" id="va" min="0" max="1" step="0.05"></div>
+    </div>
+    <p class="note" id="ach" style="margin-bottom:14px"></p>
+    <div class="f"><span class="lab" data-t="froidSys"></span><div class="seg hs" id="cs"></div></div>
     <hr>
     <h3 data-t="presence"></h3>
     <div class="f"><label for="preset" data-t="profil"></label><select id="preset"></select></div>
@@ -176,7 +185,8 @@ const cl = (o) => JSON.parse(JSON.stringify(o));
 const VILLES = ["Uccle", "Arlon", "Charleroi", "Liege", "Mons", "Namur"];
 const SCENS = ["ERA5_hist_2006-2020", "MPI_hist_2006-2020", "MPI_ssp245_2041-2060", "MPI_ssp245_2081-2100", "MPI_ssp585_2041-2060", "MPI_ssp585_2081-2100"];
 const fichierMeteo = (v, k) => v === 0 ? "meteo.txt" : `meteo/${VILLES[v]}_${SCENS[k]}.txt`;
-const DEF = { P: "P1", S: 137, H: 6, R: 1.12, W: 0.35, O: 0, occ: 20, red: 16, froid: 23, pl: cl(PRESETS[0]), v: 0, k: 0 };
+const DEF = { P: "P1", S: 137, H: 6, R: 1.12, W: 0.35, O: 0, occ: 20, red: 16, froid: 23, pl: cl(PRESETS[0]), v: 0, k: 0, mv: 1, vp: 0.75, va: 0.25, cs: 1 };
+const INF = 0.12;   // infiltration of the TRNSYS database [1/h], constant
 const TX = {
  en: { titre: "Heating and cooling of a Belgian house from five descriptors",
   intro: "Choose the construction period, the geometry, the climate and the set-points. The neural network of that period predicts the seven parameters of the 5R3C model, which then runs one year with an ideal thermostat. No TRNSYS in this page: everything runs in your browser.",
@@ -195,11 +205,15 @@ const TX = {
   exB: ["Parameters and results", "Time series, 15 min", "Time series, hourly", "Monthly balance"],
   periode: "Construction period", S: "Floor area S [m²]", H: "Height H [m]", R: "Aspect ratio R = L / l", W: "Window-to-wall ratio W", O: "Orientation O [°]",
   consignes: "Set-points", occ: "Heating, occupied [°C]", red: "Heating, night and absence [°C]", froid: "Cooling above [°C]",
-  test: "Test building with a TRNSYS reference", choisir: "Choose one of the 100 test buildings…", testnote: "Never seen by the networks. Its TRNSYS result is shown for comparison (default set-points and presence only).",
+  test: "Test building with a TRNSYS reference", choisir: "Choose one of the 100 test buildings…", testnote: "Never seen by the networks. Its TRNSYS result is shown for comparison (default set-points, presence, ventilation and cooling only).",
   presence: "Presence at home", profil: "Profile", jours: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   copLun: "Copy Monday to Tuesday–Friday", vider: "Clear all", grille: "Click or drag over the hours to switch presence on or off.",
   presets: ["Database profile (morning and evening, weekend at home)", "Teleworking", "Home all day", "Long working days", "Custom"],
-  hsem: (h) => `${h} h per week at home. Heating set-point and ventilation (0.87 h⁻¹) follow presence.`,
+  hsem: (h) => `${h} h per week at home. The heating set-point and the ventilation follow presence.`,
+  ventT: "Ventilation and cooling", ventSys: "Ventilation system", froidSys: "Cooling system", oui: "Yes", non: "No",
+  vp: "Ventilation when occupied [h⁻¹]", va: "Ventilation when absent [h⁻¹]",
+  achTxt: (i, p, a) => `Infiltration ${i} h⁻¹, fixed (as in the TRNSYS database). Total air change: ${p} h⁻¹ when occupied, ${a} h⁻¹ when absent. Ventilation air enters at outdoor temperature (no heat recovery).`,
+  surch: "Overheating", surchTxt: (hp, tm) => `${hp} h of them at home · T max ${tm} °C`, sansFroid: "no cooling system",
   copier: "Copy link", reset: "Reset", copie_ok: "Link copied.", copie_ko: "Select the link above and copy it.",
   plages: "Training ranges: S 50–200 m², H 3–9 m, R 0.25–2, W 0.10–0.60, O 0–359°. Rectangular house, four façades, flat roof, slab on ground.",
   charge: "Loading the networks and the weather…", erreur: "The data could not be loaded: ",
@@ -218,7 +232,7 @@ const TX = {
   rwin: (u) => `windows, fixed (U<sub>w</sub> ${u} W/m²K)`,
   n1t: "What runs here", n1a: "Six neural networks, one per TABULA construction period (Belgium, VITO 2014). Each is an ensemble of five networks trained on 500 TRNSYS houses and tested on 100 others: median parameter error about 1 %.",
   n1b: "The 5R3C model applies the solar gains behind the indoor surface resistance (Norton's theorem) and accounts for the solar losses through the windows and for the radiative coupling of the windows with the walls. It is the same model as the Python implementation, rewritten in JavaScript and checked on 24 houses: heating within 0.06 %.",
-  n2t: "Scenario", n2a: "Weather at a 15-minute step; irradiance on the façades computed by TRNSYS (Perez sky model) from each weather file. Presence hours are yours to choose; the database profile is 6–8 h and 18–22 h on weekdays, 9–24 h at the weekend. Air change 0.87 h⁻¹ when occupied, 0.37 h⁻¹ otherwise. No internal gains.",
+  n2t: "Scenario", n2a: "Weather at a 15-minute step; irradiance on the façades computed by TRNSYS (Perez sky model) from each weather file. Presence hours are yours to choose; the database profile is 6–8 h and 18–22 h on weekdays, 9–24 h at the weekend. Default air change: ventilation 0.75 h⁻¹ when occupied and 0.25 h⁻¹ otherwise, plus 0.12 h⁻¹ of infiltration (0.87 and 0.37 h⁻¹ in total); both ventilation rates, and the presence of a ventilation or cooling system, can be changed. No internal gains.",
   n2b: "Solar gains come from the weather only, with the angular transmittance of each period's glazing. The set-points change the inputs only: the R and C parameters do not depend on them.",
   n3t: "Accuracy against TRNSYS", n3a: "Identified parameters, default set-points: annual heating within 1.4 % for 90 % of houses in every period, cooling within 0.55 kWh/m², hourly peaks within about 5 %.",
   n3b: "Outside the training ranges the networks extrapolate and results are not reliable. Antoine Dumont, UMONS, 2026." },
@@ -239,11 +253,15 @@ const TX = {
   exB: ["Paramètres et résultats", "Série temporelle, 15 min", "Série temporelle, horaire", "Bilan mensuel"],
   periode: "Période de construction", S: "Surface au sol S [m²]", H: "Hauteur H [m]", R: "Allongement R = L / l", W: "Taux de vitrage W", O: "Orientation O [°]",
   consignes: "Consignes", occ: "Chauffage, présence [°C]", red: "Chauffage, nuit et absence [°C]", froid: "Refroidissement au-delà de [°C]",
-  test: "Bâtiment de test avec référence TRNSYS", choisir: "Choisir un des 100 bâtiments de test…", testnote: "Jamais vu par les réseaux. Son résultat TRNSYS est affiché pour comparaison (consignes et présence par défaut seulement).",
+  test: "Bâtiment de test avec référence TRNSYS", choisir: "Choisir un des 100 bâtiments de test…", testnote: "Jamais vu par les réseaux. Son résultat TRNSYS est affiché pour comparaison (consignes, présence, ventilation et refroidissement par défaut seulement).",
   presence: "Présence à la maison", profil: "Profil", jours: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
   copLun: "Copier lundi sur mardi–vendredi", vider: "Tout effacer", grille: "Cliquez ou glissez sur les heures pour activer ou retirer la présence.",
   presets: ["Profil de la base (matin et soir, week-end à la maison)", "Télétravail", "Toute la journée", "Longues journées de travail", "Personnalisé"],
-  hsem: (h) => `${h} h par semaine à la maison. La consigne de chauffage et la ventilation (0,87 h⁻¹) suivent la présence.`,
+  hsem: (h) => `${h} h par semaine à la maison. La consigne de chauffage et la ventilation suivent la présence.`,
+  ventT: "Ventilation et refroidissement", ventSys: "Système de ventilation", froidSys: "Système de refroidissement", oui: "Oui", non: "Non",
+  vp: "Ventilation en présence [h⁻¹]", va: "Ventilation en absence [h⁻¹]",
+  achTxt: (i, p, a) => `Infiltration ${i} h⁻¹, fixe (comme dans la base TRNSYS). Renouvellement d'air total : ${p} h⁻¹ en présence, ${a} h⁻¹ en absence. L'air de ventilation entre à la température extérieure (sans récupération de chaleur).`,
+  surch: "Surchauffe", surchTxt: (hp, tm) => `dont ${hp} h en présence · T max ${tm} °C`, sansFroid: "pas de système de refroidissement",
   copier: "Copier le lien", reset: "Réinitialiser", copie_ok: "Lien copié.", copie_ko: "Sélectionnez le lien ci-dessus et copiez-le.",
   plages: "Plages d'apprentissage : S 50–200 m², H 3–9 m, R 0,25–2, W 0,10–0,60, O 0–359°. Maison rectangulaire, quatre façades, toit plat, dalle sur sol.",
   charge: "Chargement des réseaux et de la météo…", erreur: "Les données n'ont pas pu être chargées : ",
@@ -262,7 +280,7 @@ const TX = {
   rwin: (u) => `fenêtres, fixe (U<sub>w</sub> ${u} W/m²K)`,
   n1t: "Ce qui tourne ici", n1a: "Six réseaux de neurones, un par période de construction TABULA (Belgique, VITO 2014). Chacun est un ensemble de cinq réseaux entraînés sur 500 maisons TRNSYS et testés sur 100 autres : erreur médiane sur les paramètres d'environ 1 %.",
   n1b: "Le modèle 5R3C applique les gains solaires derrière la résistance superficielle intérieure (théorème de Norton) et tient compte des pertes solaires par les fenêtres et du couplage radiatif des fenêtres avec les parois. C'est le même modèle que l'implémentation Python, réécrit en JavaScript et vérifié sur 24 maisons : chauffage à 0,06 % près.",
-  n2t: "Scénario", n2a: "Météo au pas de 15 minutes ; irradiance des façades calculée par TRNSYS (ciel de Perez) à partir de chaque fichier météo. Les heures de présence sont à choisir ; le profil de la base est 6–8 h et 18–22 h en semaine, 9–24 h le week-end. Renouvellement d'air 0,87 h⁻¹ en présence, 0,37 h⁻¹ sinon. Pas de gains internes.",
+  n2t: "Scénario", n2a: "Météo au pas de 15 minutes ; irradiance des façades calculée par TRNSYS (ciel de Perez) à partir de chaque fichier météo. Les heures de présence sont à choisir ; le profil de la base est 6–8 h et 18–22 h en semaine, 9–24 h le week-end. Renouvellement d'air par défaut : ventilation 0,75 h⁻¹ en présence et 0,25 h⁻¹ sinon, plus 0,12 h⁻¹ d'infiltration (0,87 et 0,37 h⁻¹ au total) ; les deux débits de ventilation, et la présence d'un système de ventilation ou de refroidissement, sont réglables. Pas de gains internes.",
   n2b: "Les gains solaires viennent de la météo seule, avec la transmittance angulaire du vitrage de chaque période. Les consignes ne changent que les entrées : les paramètres R et C n'en dépendent pas.",
   n3t: "Précision face à TRNSYS", n3a: "Paramètres identifiés, consignes par défaut : chauffage annuel à 1,4 % près pour 90 % des maisons dans chaque période, refroidissement à 0,55 kWh/m² près, pointes horaires à environ 5 % près.",
   n3b: "En dehors des plages d'apprentissage, les réseaux extrapolent et les résultats ne sont pas fiables. Antoine Dumont, UMONS, 2026." } };
@@ -279,8 +297,9 @@ function presenceDe(pl, m) {        // grid (Mon..Sun) -> 0/1 per time step; wea
   return p;
 }
 function presence() { const k = plKey(st.pl); if (presCache.k !== k) presCache = { k, p: presenceDe(st.pl, met) }; return presCache.p; }
-const scen = () => ({ occ: st.occ, red: Math.min(st.red, st.occ), froid: st.froid, presence: presence() });
-const defaut = () => st.occ === 20 && st.red === 16 && st.froid === 23 && iPreset() === 0;
+const achP = () => INF + (st.mv ? st.vp : 0), achA = () => INF + (st.mv ? st.va : 0);
+const scen = () => ({ occ: st.occ, red: Math.min(st.red, st.occ), froid: st.cs ? st.froid : 99, presence: presence(), ach_pres: achP(), ach_abs: achA() });
+const defaut = () => st.occ === 20 && st.red === 16 && st.froid === 23 && iPreset() === 0 && st.mv === 1 && st.vp === 0.75 && st.va === 0.25 && st.cs === 1;
 const hSem = () => st.pl.reduce((s, j) => s + j.reduce((a, b) => a + b, 0), 0);
 
 function remplirClimat() {
@@ -312,7 +331,9 @@ function controles() {
   document.querySelector(".lang").onclick = (e) => { const b = e.target.closest("button"); if (b) { langue(b.dataset.l); lien(); } };
   $("per").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.P = b.dataset.p; maj(); } };
   $("H").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.H = +b.dataset.h; maj(); } };
-  for (const k of ["S", "R", "W", "O", "occ", "red", "froid"]) $(k).oninput = () => { st[k] = +$(k).value; maj(); };
+  for (const k of ["S", "R", "W", "O", "occ", "red", "froid", "vp", "va"]) $(k).oninput = () => { st[k] = +$(k).value; maj(); };
+  $("mv").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.mv = +b.dataset.x; maj(); } };
+  $("cs").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.cs = +b.dataset.x; maj(); } };
   $("ville").onchange = () => { st.v = +$("ville").value; if (st.v > 0 && !st.k) st.k = 1; remplirClimat(); maj(); };
   $("scen").onchange = () => { st.k = st.v === 0 ? 0 : +$("scen").value; maj(); };
   $("preset").onchange = () => { const i = +$("preset").value; if (i < 4) { st.pl = cl(PRESETS[i]); maj(); } };
@@ -333,7 +354,11 @@ function syncControles() {
   remplirClimat();
   document.querySelectorAll("#per button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === st.P));
   document.querySelectorAll("#H button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.h === st.H));
-  for (const k of ["S", "R", "W", "O", "occ", "red", "froid"]) $(k).value = st[k];
+  for (const k of ["S", "R", "W", "O", "occ", "red", "froid", "vp", "va"]) $(k).value = st[k];
+  for (const g of ["mv", "cs"]) $(g).innerHTML = [1, 0].map((x) => `<button type="button" data-x="${x}" aria-pressed="${st[g] === x}">${t(x ? "oui" : "non")}</button>`).join("");
+  $("ventReg").hidden = !st.mv; $("fFroid").hidden = !st.cs;
+  $("ovp").textContent = fmt(st.vp, 2); $("ova").textContent = fmt(st.va, 2);
+  $("ach").textContent = t("achTxt")(fmt(INF, 2), fmt(achP(), 2), fmt(achA(), 2));
   $("oS").textContent = st.S; $("oH").textContent = st.H; $("oR").textContent = fmt(st.R, 2); $("oW").textContent = fmt(st.W, 2); $("oO").textContent = st.O + "°";
   $("oocc").textContent = fmt(st.occ, 1); $("ored").textContent = fmt(Math.min(st.red, st.occ), 1); $("ofroid").textContent = fmt(st.froid, 1);
   if ($("test").value && $("test").value !== nom(st)) $("test").value = "";
@@ -346,7 +371,7 @@ const p2 = (v) => String(v).padStart(2, "0");
 const enc = (l) => l.map(([a, b]) => p2(a) + p2(b)).join("x");
 const dec = (s) => { const r = (s || "").split("x").slice(0, 2).map((q) => [Math.min(+q.slice(0, 2) || 0, 24), Math.min(+q.slice(2, 4) || 0, 24)]); while (r.length < 2) r.push([0, 0]); return r; };
 function hashDe() {
-  return `${st.P.toLowerCase()}-s${st.S}-h${st.H}-r${Math.round(st.R * 100)}-w${Math.round(st.W * 100)}-o${st.O}-c${st.occ * 10}-n${st.red * 10}-f${st.froid * 10}-g${st.pl.map((j) => parseInt(j.slice().reverse().join(""), 2).toString(16).padStart(6, "0")).join("")}-v${st.v}-k${st.k}-${L}`;
+  return `${st.P.toLowerCase()}-s${st.S}-h${st.H}-r${Math.round(st.R * 100)}-w${Math.round(st.W * 100)}-o${st.O}-c${st.occ * 10}-n${st.red * 10}-f${st.froid * 10}-g${st.pl.map((j) => parseInt(j.slice().reverse().join(""), 2).toString(16).padStart(6, "0")).join("")}-v${st.v}-k${st.k}-mv${st.mv}-vp${Math.round(st.vp * 100)}-va${Math.round(st.va * 100)}-cs${st.cs}-${L}`;
 }
 function lireHash() {
   const h = (location.hash || "").slice(1).toLowerCase(); if (!h) return false;
@@ -359,6 +384,8 @@ function lireHash() {
   if (wd || we) { const a = wd ? dec(wd[1]) : [[6, 8], [18, 22]], b = we ? dec(we[1]) : [[9, 24], [0, 0]]; st.pl = semaine(plage(...a), plage(...b)); }   // old links
   const gg = h.match(/-g([0-9a-f]{42})(?=-|$)/);
   if (gg) st.pl = Array.from({ length: 7 }, (_, d) => { const v = parseInt(gg[1].slice(6 * d, 6 * d + 6), 16); return Array.from({ length: 24 }, (_, hh) => (v >> hh) & 1); });
+  st.mv = g(/-mv([01])(?=-|$)/, 1, (v) => v); st.cs = g(/-cs([01])(?=-|$)/, 1, (v) => v);
+  st.vp = g(/-vp(\d+)/, 75, (v) => lim(v, 0, 200)) / 100; st.va = g(/-va(\d+)/, 25, (v) => lim(v, 0, 100)) / 100;
   st.v = g(/-v([0-5])(?=-|$)/, 0, (v) => v); st.k = st.v === 0 ? 0 : g(/-k([0-5])(?=-|$)/, 1, (v) => v);
   const lg = h.match(/-(en|fr)$/); if (lg) L = lg[1];
   return true;
@@ -391,6 +418,7 @@ function calculer0() {
 }
 
 function afficher() {
+  const sh = surchauffe();
   const b = res.bilan, A = res.th.surface_plancher, ref = st.v === 0 ? (REF[st.P] || {})[nom(st)] : null;
   const pc = (x, r) => r > 0 ? `${x >= r ? "+" : "−"}${fmt(Math.abs(100 * (x - r) / r), 0)} % (${fmt(r / A, 1)} → ${fmt(x / A, 1)} kWh/m²)` : "–";
   const ecart = (x, r) => `${x >= r ? "+" : ""}${fmt(100 * (x - r) / r, 1)} %`;
@@ -398,7 +426,8 @@ function afficher() {
   $("res").innerHTML = `
   <div class="figs">
     <div class="fg h"><span>${t("chaud")}</span><div class="big">${fmt(b.chaud_kWh / A)} <small>kWh/m²</small></div><small>${fmt(b.chaud_kWh)} kWh · ${t("pointe")} ${fmt(b.pointe_chaud_1h_kW, 1)} kW</small></div>
-    <div class="fg c"><span>${t("froidA")}</span><div class="big">${fmt(b.froid_kWh / A, 1)} <small>kWh/m²</small></div><small>${fmt(b.froid_kWh)} kWh · ${t("pointe")} ${fmt(b.pointe_froid_1h_kW, 1)} kW</small></div>
+    ${st.cs ? `<div class="fg c"><span>${t("froidA")}</span><div class="big">${fmt(b.froid_kWh / A, 1)} <small>kWh/m²</small></div><small>${fmt(b.froid_kWh)} kWh · ${t("pointe")} ${fmt(b.pointe_froid_1h_kW, 1)} kW</small></div>`
+      : `<div class="fg c"><span>${t("surch")} · ${t("sansFroid")}</span><div class="big">${fmt(sh.h)} <small>h &gt; 26 °C</small></div><small>${t("surchTxt")(fmt(sh.hp), fmt(b.Tmax, 1))}</small></div>`}
     <div class="fg"><span>${t("surf")}</span><div class="big">${fmt(A)} <small>m²</small></div><small>${fmt(st.S * st.H)} m³ · ${fmt(res.th.A_fen)} m² ${t("fen")}</small></div>
     <div class="fg"><span>${t("temps")}</span><div class="big">${fmt(res.ms_reseau + res.ms_simulation)} <small>ms</small></div><small>${t("reseau")(fmt(res.ms_reseau, 1))}</small></div>
   </div>
@@ -444,8 +473,10 @@ function exporter(i) {
     const L0 = [["key", "value", "unit"], ["tool", "5R3C Building Explorer", ""], ["link", $("lien").value, ""], ["date", new Date().toLocaleString(), ""],
       ["construction_period", `${st.P} (${ann})`, ""], ["S_floor_footprint", st.S, "m2"], ["H_height", st.H, "m"], ["storeys", st.H / 3, "-"], ["R_aspect_ratio", st.R, "-"],
       ["W_window_to_wall", st.W, "-"], ["O_orientation", st.O, "deg"], ["floor_area_total", A, "m2"], ["volume", st.S * st.H, "m3"], ["window_area", res.th.A_fen, "m2"],
-      ["climate", clim, ""], ["setpoint_heating_occupied", st.occ, "degC"], ["setpoint_heating_absent", Math.min(st.red, st.occ), "degC"], ["setpoint_cooling", st.froid, "degC"],
-      ["air_change_occupied", 0.87, "1/h"], ["air_change_absent", 0.37, "1/h"], ["internal_gains", 0, "W"], ["presence_hours_per_week", hSem(), "h"],
+      ["climate", clim, ""], ["setpoint_heating_occupied", st.occ, "degC"], ["setpoint_heating_absent", Math.min(st.red, st.occ), "degC"], ["setpoint_cooling", st.cs ? st.froid : "none", "degC"],
+      ["ventilation_system", st.mv ? "yes" : "no", ""], ["ventilation_occupied", st.mv ? st.vp : 0, "1/h"], ["ventilation_absent", st.mv ? st.va : 0, "1/h"],
+      ["infiltration", INF, "1/h"], ["air_change_total_occupied", achP(), "1/h"], ["air_change_total_absent", achA(), "1/h"],
+      ["cooling_system", st.cs ? "yes" : "no", ""], ["hours_above_26C", surchauffe().h, "h"], ["internal_gains", 0, "W"], ["presence_hours_per_week", hSem(), "h"],
       ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, j) => [`presence_${d}_hours_0-23`, st.pl[j].join(""), "1 = at home"])];
     PNOM.forEach((p, j) => L0.push([p, res.p[j], j < 4 ? "K/W" : "Wh/K"], [p + "_spread_5_networks", res.dispersion[j], "%"]));
     L0.push(["R_win", res.th.R_fen, "K/W"], ["U_w", M.periodes[st.P].U_w, "W/m2K"],
@@ -463,7 +494,7 @@ function exporter(i) {
   const tete = ["time_h", "day", "hour", "presence", "T_ext_degC", "T_sky_degC", "I_horizontal_W_m2", "DNI_W_m2", "air_change_1_h", "setpoint_heating_degC",
     "setpoint_cooling_degC", "Q_solar_transmitted_W", "Q_opaque_source_W", "Q_conv_windows_sky_W", "internal_gains_W", "T_in_degC", "T_mass_degC", "T_slab_degC",
     "heating_W", "cooling_W"];
-  const ligne = (k) => [met.t[k], Math.floor(met.t[k] / 24) + 1, met.t[k] % 24, pr[k], c.T_ext[k], c.T_sky[k], c.I_h[k], c.DNI[k], sim.ACH[k], sim.SH[k], sim.SC[k],
+  const ligne = (k) => [met.t[k], Math.floor(met.t[k] / 24) + 1, met.t[k] % 24, pr[k], c.T_ext[k], c.T_sky[k], c.I_h[k], c.DNI[k], sim.ACH[k], sim.SH[k], st.cs ? sim.SC[k] : NaN,
     u[X.Q_sol][k], u[X.Q_op][k], u[X.Q_conv][k], 0, K(sim.T[k]), K(sim.Tm[k]), K(sim.Tf[k]), Math.max(sim.Q[k], 0), Math.max(-sim.Q[k], 0)];
   const out = [tete];
   if (i === 1) { for (let k = 0; k < n - 1; k++) out.push(ligne(k)); return telecharger(base() + "_15min.csv", versCSV(out)); }
@@ -476,6 +507,11 @@ function exporter(i) {
   }
   out[0] = tete.map((h) => h.replace(/_W$/, "_W_hourly_mean").replace("time_h", "hour_start_h"));
   telecharger(base() + "_hourly.csv", versCSV(out));
+}
+function surchauffe() {   // hours with T_in above 26 °C (all, and at home)
+  const T = res.sim.T, pr = presence(), ts = met.ts; let h = 0, hp = 0;
+  for (let k = 0; k < met.n - 1; k++) if (T[k] - 273.15 > 26) { h += ts; if (pr[k]) hp += ts; }
+  return { h, hp };
 }
 function svgIn(id, f) {
   const s = $(id); if (!s) return;
