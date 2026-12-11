@@ -185,7 +185,7 @@ const cl = (o) => JSON.parse(JSON.stringify(o));
 const VILLES = ["Uccle", "Arlon", "Charleroi", "Liege", "Mons", "Namur"];
 const SCENS = ["ERA5_hist_2006-2020", "MPI_hist_2006-2020", "MPI_ssp245_2041-2060", "MPI_ssp245_2081-2100", "MPI_ssp585_2041-2060", "MPI_ssp585_2081-2100"];
 const fichierMeteo = (v, k) => v === 0 ? "meteo.txt" : `meteo/${VILLES[v]}_${SCENS[k]}.txt`;
-const DEF = { P: "P1", S: 137, H: 6, R: 1.12, W: 0.35, O: 0, occ: 20, red: 16, froid: 23, pl: cl(PRESETS[0]), v: 0, k: 0, mv: 1, vp: 0.75, va: 0.25, cs: 1 };
+const DEF = { P: "P1", S: 137, H: 6, R: 1.12, W: 0.35, O: 0, occ: 20, red: 16, froid: 23, pl: cl(PRESETS[0]), v: 0, k: 0, mv: 1, vp: 0.75, va: 0.25, cs: 0 };
 const INF = 0.12;   // infiltration of the TRNSYS database [1/h], constant
 const TX = {
  en: { titre: "Heating and cooling of a Belgian house from five descriptors",
@@ -205,7 +205,7 @@ const TX = {
   exB: ["Parameters and results", "Time series, 15 min", "Time series, hourly", "Monthly balance"],
   periode: "Construction period", S: "Floor area S [m²]", H: "Height H [m]", R: "Aspect ratio R = L / l", W: "Window-to-wall ratio W", O: "Orientation O [°]",
   consignes: "Set-points", occ: "Heating, occupied [°C]", red: "Heating, night and absence [°C]", froid: "Cooling above [°C]",
-  test: "Test building with a TRNSYS reference", choisir: "Choose one of the 100 test buildings…", testnote: "Never seen by the networks. Its TRNSYS result is shown for comparison (default set-points, presence, ventilation and cooling only).",
+  test: "Test building with a TRNSYS reference", choisir: "Choose one of the 100 test buildings…", testnote: "Never seen by the networks. Its TRNSYS result is shown for comparison (default set-points, presence and ventilation, without cooling, only).",
   presence: "Presence at home", profil: "Profile", jours: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   copLun: "Copy Monday to Tuesday–Friday", vider: "Clear all", grille: "Click or drag over the hours to switch presence on or off.",
   presets: ["Database profile (morning and evening, weekend at home)", "Teleworking", "Home all day", "Long working days", "Custom"],
@@ -213,6 +213,7 @@ const TX = {
   ventT: "Ventilation and cooling", ventSys: "Ventilation system", froidSys: "Cooling system", oui: "Yes", non: "No",
   vp: "Ventilation when occupied [h⁻¹]", va: "Ventilation when absent [h⁻¹]",
   achTxt: (i, p, a) => `Infiltration ${i} h⁻¹, fixed (as in the TRNSYS database). Total air change: ${p} h⁻¹ when occupied, ${a} h⁻¹ when absent. Ventilation air enters at outdoor temperature (no heat recovery).`,
+  indic: "Cooling and overheating: indicative estimates. The model was validated against TRNSYS for heating only.",
   surch: "Overheating", surchTxt: (hp, tm) => `${hp} h of them at home · T max ${tm} °C`, sansFroid: "no cooling system",
   copier: "Copy link", reset: "Reset", copie_ok: "Link copied.", copie_ko: "Select the link above and copy it.",
   plages: "Training ranges: S 50–200 m², H 3–9 m, R 0.25–2, W 0.10–0.60, O 0–359°. Rectangular house, four façades, flat roof, slab on ground.",
@@ -221,8 +222,8 @@ const TX = {
   chaud: "Annual heating", froidA: "Annual cooling", surf: "Floor area · volume", temps: "Computing time", pointe: "peak", fen: "of windows",
   reseau: (a) => `network ${a} ms + one year of 5R3C`,
   moins1: (p, k) => `Lowering both heating set-points by 1 °C saves ${p} % of heating (${k} kWh per year).`,
-  ref: (P, h, eh, c, ec) => `TRNSYS reference for this test building (period ${P}): heating ${h} kWh/m² (network ${eh}), cooling ${c} kWh/m² (network ${ec}).`,
-  refko: "TRNSYS reference hidden: it was computed with the default set-points (20 / 16 / 23 °C) and presence profile.",
+  ref: (P, h, eh) => `TRNSYS reference for this test building (period ${P}): heating ${h} kWh/m² (network ${eh}).`,
+  refko: "TRNSYS reference hidden: it was computed with the default set-points (20 / 16 °C), presence profile and ventilation, without cooling.",
   t6: "Same house, six construction periods", s6: "Annual heating and cooling [kWh/m²]. The selected period is in colour.",
   tm: "Month by month", sm: "Heating above the axis, cooling below [kWh].", mois: ["J","F","M","A","M","J","J","A","S","O","N","D"],
   ts: "Two weeks in detail", sem: ["January","April","July","October"], jour: "day",
@@ -231,10 +232,10 @@ const TX = {
   th: ["Parameter","Links","Value","Unit","Spread of 5 nets"], desc: ["air ↔ mass node","mass node ↔ outside","air ↔ slab","slab ↔ ground","air and fast surfaces","envelope and internal mass","slab on ground"],
   rwin: (u) => `windows, fixed (U<sub>w</sub> ${u} W/m²K)`,
   n1t: "What runs here", n1a: "Six neural networks, one per TABULA construction period (Belgium, VITO 2014). Each is an ensemble of five networks trained on 500 TRNSYS houses and tested on 100 others: median parameter error about 1 %.",
-  n1b: "The 5R3C model applies the solar gains behind the indoor surface resistance (Norton's theorem) and accounts for the solar losses through the windows and for the radiative coupling of the windows with the walls. It is the same model as the Python implementation, rewritten in JavaScript and checked on 24 houses: heating within 0.06 %.",
+  n1b: "The 5R3C model applies the solar gains behind the indoor surface resistance (Norton's theorem) and accounts for the solar losses through the windows and for the radiative coupling of the windows with the walls. It is the same model as the Python implementation, rewritten in JavaScript and checked on 36 houses: heating within 0.04 %.",
   n2t: "Scenario", n2a: "Weather at a 15-minute step; irradiance on the façades computed by TRNSYS (Perez sky model) from each weather file. Presence hours are yours to choose; the database profile is 6–8 h and 18–22 h on weekdays, 9–24 h at the weekend. Default air change: ventilation 0.75 h⁻¹ when occupied and 0.25 h⁻¹ otherwise, plus 0.12 h⁻¹ of infiltration (0.87 and 0.37 h⁻¹ in total); both ventilation rates, and the presence of a ventilation or cooling system, can be changed. No internal gains.",
   n2b: "Solar gains come from the weather only, with the angular transmittance of each period's glazing. The set-points change the inputs only: the R and C parameters do not depend on them.",
-  n3t: "Accuracy against TRNSYS", n3a: "Identified parameters, default set-points: annual heating within 1.4 % for 90 % of houses in every period, cooling within 0.55 kWh/m², hourly peaks within about 5 %.",
+  n3t: "Accuracy against TRNSYS", n3a: "Default set-points, no cooling: annual heating within 1.3 % for 90 % of houses in every period with the identified parameters, and within 1.9 % with the parameters predicted by the networks (as on this page). Only heating was validated: cooling and overheating are computed with the same parameters and are indicative estimates.",
   n3b: "Outside the training ranges the networks extrapolate and results are not reliable. Antoine Dumont, UMONS, 2026." },
  fr: { titre: "Chauffage et refroidissement d'une maison belge à partir de cinq descripteurs",
   intro: "Choisissez la période de construction, la géométrie, le climat et les consignes. Le réseau de neurones de la période prédit les sept paramètres du modèle 5R3C, qui simule ensuite une année avec un thermostat idéal. Aucun TRNSYS dans cette page : tout tourne dans votre navigateur.",
@@ -253,7 +254,7 @@ const TX = {
   exB: ["Paramètres et résultats", "Série temporelle, 15 min", "Série temporelle, horaire", "Bilan mensuel"],
   periode: "Période de construction", S: "Surface au sol S [m²]", H: "Hauteur H [m]", R: "Allongement R = L / l", W: "Taux de vitrage W", O: "Orientation O [°]",
   consignes: "Consignes", occ: "Chauffage, présence [°C]", red: "Chauffage, nuit et absence [°C]", froid: "Refroidissement au-delà de [°C]",
-  test: "Bâtiment de test avec référence TRNSYS", choisir: "Choisir un des 100 bâtiments de test…", testnote: "Jamais vu par les réseaux. Son résultat TRNSYS est affiché pour comparaison (consignes, présence, ventilation et refroidissement par défaut seulement).",
+  test: "Bâtiment de test avec référence TRNSYS", choisir: "Choisir un des 100 bâtiments de test…", testnote: "Jamais vu par les réseaux. Son résultat TRNSYS est affiché pour comparaison (consignes, présence et ventilation par défaut, sans refroidissement, seulement).",
   presence: "Présence à la maison", profil: "Profil", jours: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
   copLun: "Copier lundi sur mardi–vendredi", vider: "Tout effacer", grille: "Cliquez ou glissez sur les heures pour activer ou retirer la présence.",
   presets: ["Profil de la base (matin et soir, week-end à la maison)", "Télétravail", "Toute la journée", "Longues journées de travail", "Personnalisé"],
@@ -261,6 +262,7 @@ const TX = {
   ventT: "Ventilation et refroidissement", ventSys: "Système de ventilation", froidSys: "Système de refroidissement", oui: "Oui", non: "Non",
   vp: "Ventilation en présence [h⁻¹]", va: "Ventilation en absence [h⁻¹]",
   achTxt: (i, p, a) => `Infiltration ${i} h⁻¹, fixe (comme dans la base TRNSYS). Renouvellement d'air total : ${p} h⁻¹ en présence, ${a} h⁻¹ en absence. L'air de ventilation entre à la température extérieure (sans récupération de chaleur).`,
+  indic: "Refroidissement et surchauffe : estimations indicatives. Le modèle a été validé face à TRNSYS pour le chauffage seulement.",
   surch: "Surchauffe", surchTxt: (hp, tm) => `dont ${hp} h en présence · T max ${tm} °C`, sansFroid: "pas de système de refroidissement",
   copier: "Copier le lien", reset: "Réinitialiser", copie_ok: "Lien copié.", copie_ko: "Sélectionnez le lien ci-dessus et copiez-le.",
   plages: "Plages d'apprentissage : S 50–200 m², H 3–9 m, R 0,25–2, W 0,10–0,60, O 0–359°. Maison rectangulaire, quatre façades, toit plat, dalle sur sol.",
@@ -269,8 +271,8 @@ const TX = {
   chaud: "Chauffage annuel", froidA: "Refroidissement annuel", surf: "Surface de plancher · volume", temps: "Temps de calcul", pointe: "pointe", fen: "de fenêtres",
   reseau: (a) => `réseau ${a} ms + une année de 5R3C`,
   moins1: (p, k) => `Baisser les deux consignes de chauffage de 1 °C économise ${p} % du chauffage (${k} kWh par an).`,
-  ref: (P, h, eh, c, ec) => `Référence TRNSYS de ce bâtiment de test (période ${P}) : chauffage ${h} kWh/m² (réseau ${eh}), refroidissement ${c} kWh/m² (réseau ${ec}).`,
-  refko: "Référence TRNSYS masquée : elle a été calculée avec les consignes (20 / 16 / 23 °C) et le profil de présence par défaut.",
+  ref: (P, h, eh) => `Référence TRNSYS de ce bâtiment de test (période ${P}) : chauffage ${h} kWh/m² (réseau ${eh}).`,
+  refko: "Référence TRNSYS masquée : elle a été calculée avec les consignes (20 / 16 °C), le profil de présence et la ventilation par défaut, sans refroidissement.",
   t6: "La même maison dans les six périodes", s6: "Chauffage et refroidissement annuels [kWh/m²]. La période choisie est en couleur.",
   tm: "Mois par mois", sm: "Chauffage au-dessus de l'axe, refroidissement en dessous [kWh].", mois: ["J","F","M","A","M","J","J","A","S","O","N","D"],
   ts: "Deux semaines en détail", sem: ["Janvier","Avril","Juillet","Octobre"], jour: "jour",
@@ -279,10 +281,10 @@ const TX = {
   th: ["Paramètre","Relie","Valeur","Unité","Dispersion des 5 réseaux"], desc: ["air ↔ nœud de masse","nœud de masse ↔ extérieur","air ↔ dalle","dalle ↔ sol","air et surfaces rapides","enveloppe et masses internes","dalle sur sol"],
   rwin: (u) => `fenêtres, fixe (U<sub>w</sub> ${u} W/m²K)`,
   n1t: "Ce qui tourne ici", n1a: "Six réseaux de neurones, un par période de construction TABULA (Belgique, VITO 2014). Chacun est un ensemble de cinq réseaux entraînés sur 500 maisons TRNSYS et testés sur 100 autres : erreur médiane sur les paramètres d'environ 1 %.",
-  n1b: "Le modèle 5R3C applique les gains solaires derrière la résistance superficielle intérieure (théorème de Norton) et tient compte des pertes solaires par les fenêtres et du couplage radiatif des fenêtres avec les parois. C'est le même modèle que l'implémentation Python, réécrit en JavaScript et vérifié sur 24 maisons : chauffage à 0,06 % près.",
+  n1b: "Le modèle 5R3C applique les gains solaires derrière la résistance superficielle intérieure (théorème de Norton) et tient compte des pertes solaires par les fenêtres et du couplage radiatif des fenêtres avec les parois. C'est le même modèle que l'implémentation Python, réécrit en JavaScript et vérifié sur 36 maisons : chauffage à 0,04 % près.",
   n2t: "Scénario", n2a: "Météo au pas de 15 minutes ; irradiance des façades calculée par TRNSYS (ciel de Perez) à partir de chaque fichier météo. Les heures de présence sont à choisir ; le profil de la base est 6–8 h et 18–22 h en semaine, 9–24 h le week-end. Renouvellement d'air par défaut : ventilation 0,75 h⁻¹ en présence et 0,25 h⁻¹ sinon, plus 0,12 h⁻¹ d'infiltration (0,87 et 0,37 h⁻¹ au total) ; les deux débits de ventilation, et la présence d'un système de ventilation ou de refroidissement, sont réglables. Pas de gains internes.",
   n2b: "Les gains solaires viennent de la météo seule, avec la transmittance angulaire du vitrage de chaque période. Les consignes ne changent que les entrées : les paramètres R et C n'en dépendent pas.",
-  n3t: "Précision face à TRNSYS", n3a: "Paramètres identifiés, consignes par défaut : chauffage annuel à 1,4 % près pour 90 % des maisons dans chaque période, refroidissement à 0,55 kWh/m² près, pointes horaires à environ 5 % près.",
+  n3t: "Précision face à TRNSYS", n3a: "Consignes par défaut, sans refroidissement : chauffage annuel à 1,3 % près pour 90 % des maisons dans chaque période avec les paramètres identifiés, et à 1,9 % près avec les paramètres prédits par les réseaux (comme sur cette page). Seul le chauffage a été validé : le refroidissement et la surchauffe sont calculés avec les mêmes paramètres et sont des estimations indicatives.",
   n3b: "En dehors des plages d'apprentissage, les réseaux extrapolent et les résultats ne sont pas fiables. Antoine Dumont, UMONS, 2026." } };
 let rf = null;
 let L = "en", M, met, metRef = null, METEO = new Map(), REF = {}, st = cl(DEF), presCache = { k: "", p: null }, res = null, cmp = null, m1 = null, sem = 0;
@@ -299,7 +301,7 @@ function presenceDe(pl, m) {        // grid (Mon..Sun) -> 0/1 per time step; wea
 function presence() { const k = plKey(st.pl); if (presCache.k !== k) presCache = { k, p: presenceDe(st.pl, met) }; return presCache.p; }
 const achP = () => INF + (st.mv ? st.vp : 0), achA = () => INF + (st.mv ? st.va : 0);
 const scen = () => ({ occ: st.occ, red: Math.min(st.red, st.occ), froid: st.cs ? st.froid : 99, presence: presence(), ach_pres: achP(), ach_abs: achA() });
-const defaut = () => st.occ === 20 && st.red === 16 && st.froid === 23 && iPreset() === 0 && st.mv === 1 && st.vp === 0.75 && st.va === 0.25 && st.cs === 1;
+const defaut = () => st.occ === 20 && st.red === 16 && iPreset() === 0 && st.mv === 1 && st.vp === 0.75 && st.va === 0.25 && st.cs === 0;
 const hSem = () => st.pl.reduce((s, j) => s + j.reduce((a, b) => a + b, 0), 0);
 
 function remplirClimat() {
@@ -384,7 +386,7 @@ function lireHash() {
   if (wd || we) { const a = wd ? dec(wd[1]) : [[6, 8], [18, 22]], b = we ? dec(we[1]) : [[9, 24], [0, 0]]; st.pl = semaine(plage(...a), plage(...b)); }   // old links
   const gg = h.match(/-g([0-9a-f]{42})(?=-|$)/);
   if (gg) st.pl = Array.from({ length: 7 }, (_, d) => { const v = parseInt(gg[1].slice(6 * d, 6 * d + 6), 16); return Array.from({ length: 24 }, (_, hh) => (v >> hh) & 1); });
-  st.mv = g(/-mv([01])(?=-|$)/, 1, (v) => v); st.cs = g(/-cs([01])(?=-|$)/, 1, (v) => v);
+  st.mv = g(/-mv([01])(?=-|$)/, 1, (v) => v); st.cs = g(/-cs([01])(?=-|$)/, 0, (v) => v);
   st.vp = g(/-vp(\d+)/, 75, (v) => lim(v, 0, 200)) / 100; st.va = g(/-va(\d+)/, 25, (v) => lim(v, 0, 100)) / 100;
   st.v = g(/-v([0-5])(?=-|$)/, 0, (v) => v); st.k = st.v === 0 ? 0 : g(/-k([0-5])(?=-|$)/, 1, (v) => v);
   const lg = h.match(/-(en|fr)$/); if (lg) L = lg[1];
@@ -432,8 +434,9 @@ function afficher() {
     <div class="fg"><span>${t("temps")}</span><div class="big">${fmt(res.ms_reseau + res.ms_simulation)} <small>ms</small></div><small>${t("reseau")(fmt(res.ms_reseau, 1))}</small></div>
   </div>
   ${rf ? `<p class="ref">${t("vsref")(pc(b.chaud_kWh, rf.bilan.chaud_kWh), pc(b.froid_kWh, rf.bilan.froid_kWh))}</p>` : ""}
+  <p class="ref">${t("indic")}</p>
   <p class="ref h">${t("moins1")(fmt(100 * gain / b.chaud_kWh, 1), fmt(gain))}</p>
-  ${ref ? `<p class="ref">${defaut() ? t("ref")(st.P, fmt(ref[2] / A), ecart(b.chaud_kWh, ref[2]), fmt(ref[3] / A, 1), ecart(b.froid_kWh, ref[3])) : t("refko")}</p>` : ""}
+  ${ref ? `<p class="ref">${defaut() ? t("ref")(st.P, fmt(ref[2] / A), ecart(b.chaud_kWh, ref[2])) : t("refko")}</p>` : ""}
   <div class="two" style="margin-top:20px">
     <section><h2>${t("t6")}</h2><p class="sub">${t("s6")}</p><div class="fig" id="fper"></div></section>
     <section><h2>${t("tm")}</h2><p class="sub">${t("sm")}</p><div class="fig" id="fmois"></div></section>
