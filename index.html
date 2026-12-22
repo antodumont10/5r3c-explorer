@@ -1,835 +1,598 @@
-<!doctype html>
-<html lang="fr">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Combien chauffe ma maison ? · modèle 5R3C v1.0</title>
-<meta name="claude:search" content="Outil en ligne qui estime le besoin annuel de chauffage et de refroidissement d'une maison belge. On choisit la période de construction, les voisins (4, 3 ou 2 façades), les dimensions, la pente du toit, le climat et ses habitudes ; un modèle thermique 5R3C calcule une année dans le navigateur. Résultats en grand, graphique mois par mois, comparaison entre époques, palette crème, vert-bleu, jaune et corail.">
+<title>5R3C Building Explorer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FBF7F0;--card:#FFFDF9;--line:#EDE5D8;--line2:#E2D8C6;--ink:#1F2A2E;--mute:#5B6B6F;--teal:#2F8F83;--teal-d:#144E48;--teal-l:#E4F3F0;--sun:#F2B33D;--coral:#E8735A;--sand:#F6EFE3;--dark:#1F2A2E;--dark2:#2A3A3E}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.45}
-a{color:#1E6F66}a:hover{color:var(--teal-d)}
-button,select,input{font:inherit;color:inherit}
-header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:18px 40px;border-bottom:1px solid var(--line);background:var(--card)}
-.brand{display:flex;align-items:center;gap:14px}.brand b{display:block;font-weight:800;font-size:20px;letter-spacing:-.01em}.brand span{font-size:13px;color:var(--mute)}
-nav{display:flex;flex-wrap:wrap;align-items:center;gap:22px;font-size:14px;font-weight:600}nav a{text-decoration:none}
-.lang{display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}.lang button{border:0;background:transparent;padding:8px 14px;font-size:13px;cursor:pointer;min-height:36px}.lang button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-main{max-width:1680px;margin:0 auto;padding:28px 40px 48px;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px}
-#form{flex:1 1 380px;max-width:440px;display:flex;flex-direction:column;gap:22px}
-#form h2,.card h2{margin:0;font-size:20px;font-weight:800}
-.lab{font-size:12.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:9px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.chip{font-size:13px;padding:10px 6px;border-radius:12px;border:1px solid var(--line2);background:var(--card);cursor:pointer;min-height:44px}
-.chip[aria-pressed=true]{border:2px solid var(--teal);background:var(--teal-l);color:var(--teal-d);font-weight:700}
-.chip:disabled{opacity:.45;cursor:default}
-.voisin{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px}
-.rg{display:flex;flex-direction:column;gap:6px;font-size:14px;margin-bottom:12px}.rg>span{display:flex;justify-content:space-between;gap:8px}.rg input{accent-color:var(--teal);width:100%}
-.tags{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--mute)}.tags span{background:var(--sand);border-radius:999px;padding:6px 12px}
-select.sel{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);min-height:44px}
-.note{font-size:12.5px;color:var(--mute);margin:8px 0 0}
-details{border-top:1px solid var(--line);padding-top:14px}details summary{cursor:pointer;font-weight:700;font-size:14px}
-#col{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px}
-.hero{background:var(--dark);color:var(--card);border-radius:24px;padding:28px 32px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
-.hero .k{font-size:14px;color:#C9D6D3;font-weight:600}.hero .big{font-size:54px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.hero .big small{font-size:22px;font-weight:600}
-.hero .sub{font-size:15px;color:#C9D6D3}.minis{display:flex;flex-wrap:wrap;gap:14px}
-.mini{background:var(--dark2);border-radius:16px;padding:14px 18px;min-width:160px}.mini span{display:block;font-size:13px;color:#C9D6D3}.mini b{font-size:23px;font-weight:800}.mini small{display:block;font-size:12px;color:#A9B8B5}
-.hero p{margin:0;flex-basis:100%;font-size:13px;color:#A9B8B5}
-.legend{display:flex;gap:16px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
-.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:end;height:190px;border-bottom:1px solid var(--line2);margin-top:14px}
-.bars div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:2px}.bars i{display:block;border-radius:7px 7px 3px 3px}
-.mois{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;font-size:12px;color:var(--mute);text-align:center;margin-top:6px}
-.row2{display:flex;flex-wrap:wrap;gap:24px}.row2>section{flex:1 1 320px}
-.ep{display:grid;grid-template-columns:100px 1fr auto;gap:9px 12px;align-items:center;font-size:13px;margin-top:12px}.ep .b{height:14px;border-radius:999px;background:var(--sun)}.ep .on{background:var(--teal)}.ep em{font-style:normal;text-align:right;color:var(--mute);white-space:nowrap}
-.hab{background:var(--sand);border:0}
-.semaine{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:2px;font-size:11px;margin-top:10px}
-.semaine button{border:0;border-radius:3px;height:22px;background:#E9E0D0;cursor:pointer;padding:0}.semaine button[aria-pressed=true]{background:var(--teal)}
-.semaine span{color:var(--mute)}
-.btn{border:0;background:var(--ink);color:var(--card);border-radius:999px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
-.btn.l{background:var(--card);color:var(--ink);border:1px solid var(--line2)}
-.tip{background:var(--teal-l);border-radius:14px;padding:12px 16px;font-size:14px;color:var(--teal-d)}
-table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}td{white-space:nowrap}td:nth-child(2){white-space:normal}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{color:var(--mute);font-weight:700;font-size:12.5px}
+/* VOICE work: a research tool shown to a PhD committee, in English or French
+   IDEA an energy certificate / annual report page: period chosen like a label class, the year drawn as heating and cooling masses
+   PICTURE the six construction periods as heating bars for the same house, current one in vermilion; monthly masses beside
+   COLOUR white ground, black ink, vermilion #ff4a1c for heating, cobalt #2457d6 for cooling; night on #120d0b
+   TYPE Sofia Sans Condensed 800 for titles and big figures + Instrument Sans for text
+   LAYOUT laptop: controls column left (340px), results right; phone: title, controls, figures, charts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece8);--mute:light-dark(#5d5d5d,#b3a8a2);--line:light-dark(#e3e3e3,#3a302b);--panel:light-dark(#f6f5f4,#1c1512);--heat:light-dark(#ff4a1c,#ff6a3f);--cool:light-dark(#2457d6,#6f95ff);--soft:light-dark(#ffe3da,#4a2015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3,.big{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);text-wrap:balance}
+h2{font-size:24px;margin-bottom:6px}
+h3{font-size:19px;margin:0 0 8px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.lang{display:flex;gap:4px;flex:none}
+.lang button{font:600 14px "Instrument Sans",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;min-width:44px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lead{color:var(--mute);max-width:70ch;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.f{margin-bottom:14px}
+.f label,.lab{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px;margin-bottom:6px}
+.f label output{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--heat);height:28px;margin:0}
+.seg{display:grid;gap:6px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 6px;cursor:pointer;min-height:44px;text-align:left}
+.seg button b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:18px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--heat);outline-offset:2px}
+.per{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hs button{text-align:center}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0 14px}
+select,.lien{font:inherit;font-size:15px;width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.lien{font-size:13px;margin-top:6px}
+.pres{display:grid;grid-template-columns:2.4em repeat(24,minmax(0,1fr));gap:2px;align-items:center;font-size:12px;user-select:none;touch-action:none}
+.pres span{color:var(--mute)}
+.pres .hh{font-size:10px;color:var(--mute);text-align:left;white-space:nowrap;overflow:visible}
+.pres button{all:unset;box-sizing:border-box;height:18px;border-radius:2px;background:var(--line);cursor:pointer}
+.pres button.on{background:var(--heat)}
+.pres button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.pacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pacts button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;cursor:pointer;min-height:36px}
+.duo{display:flex;gap:4px;align-items:center}
+.ruban{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:1px;margin:2px 0 0;height:10px}
+.ruban i{background:var(--line)}.ruban i.on{background:var(--heat)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;min-height:44px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:14px;margin-bottom:18px}
+.fg{border-top:3px solid var(--ink);padding-top:8px}
+.fg.h{border-color:var(--heat)}.fg.c{border-color:var(--cool)}
+.fg span{display:block;font-size:14px;color:var(--mute)}
+.big{font-size:clamp(34px,4vw,48px);white-space:nowrap}
+.fg.h .big{color:var(--heat)}.fg.c .big{color:var(--cool)}
+.fg small{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-bottom:26px}
+.fig{position:relative;min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.tall{min-height:300px}
+svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.sub{font-size:14px;color:var(--mute);margin:0 0 8px}
 .scroll{overflow-x:auto}
-#chart svg{width:100%;height:auto;display:block}
-footer{background:var(--dark);color:#D9E3E0;font-size:14px;line-height:1.55}
-footer .wrap{max-width:1680px;margin:0 auto;padding:34px 40px 26px;display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between}
-footer .txt{flex:1 1 460px;max-width:760px}footer h2{margin:0 0 8px;font-size:20px;font-weight:800;color:#fff}footer p{margin:0 0 6px}
-footer a{color:#fff}footer a:hover{color:var(--sun)}footer .cred{flex-basis:100%;font-size:12.5px;color:#9FB0AC;border-top:1px solid #34474B;padding-top:12px;margin:0}
-.logos{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center}.logos img{display:block;height:auto;background:#fff;border-radius:10px;padding:8px}
-.methode{max-width:1680px;margin:0 auto;padding:0 40px 40px}.methode .card{display:flex;flex-direction:column;gap:10px}.methode p{margin:0;max-width:900px}
-.wait{opacity:.5;transition:opacity .2s}
-.pertes{display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;gap:10px 12px;align-items:center;font-size:13.5px;margin-top:14px}
-.pertes .b{height:16px;border-radius:999px;background:var(--coral)}.pertes em{font-style:normal;color:var(--mute);white-space:nowrap;text-align:right}
-.app{display:flex;height:16px;border-radius:999px;overflow:hidden;margin-top:6px}.app i{display:block;height:100%}
-.gros{font-size:34px;font-weight:800;letter-spacing:-.01em;line-height:1.1}.gros small{font-size:16px;font-weight:600;color:var(--mute)}
-.prix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.prix label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute)}
-.prix input{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--card);min-height:40px}
-.grid2.sys .chip{text-align:left;padding:10px 12px}
-.ligne{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
-#pResume{display:none}
-#courbe svg{width:100%;height:auto;display:block}
-@media (min-width:1360px){#col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
-  #col>.hero,#moisCard,#semCard{grid-column:1/-1}#col>.row2{display:contents}#col>.row2>section{flex:none}.tip{align-self:start}}
-@media (max-width:700px){header.top,main,footer,.methode{padding-left:18px;padding-right:18px}.hero .big{font-size:42px}.bars{gap:5px}.mois{gap:5px;font-size:11px}}
-@media (prefers-reduced-motion:reduce){.wait{transition:none}}
-@page{size:A4;margin:11mm}
-@media print{
-  body{background:#fff;font-size:11px}
-  header.top nav,#form,.hab,#export,#semCard,#parCard,#puisCard,.methode,footer,.tip,.noprint{display:none!important}
-  header.top{padding:0 0 8px;border:0}
-  main{display:block;padding:0;max-width:none}
-  #col{display:grid;grid-template-columns:1fr 1fr;gap:8px}#pResume,.hero,#moisCard{grid-column:1/-1}.row2{display:contents}
-  .hero p:last-child,#emL{display:none!important}.pertes{grid-template-columns:90px 1fr auto}.ep{grid-template-columns:80px 1fr auto}
-  table{font-size:11px}th,td{padding:4px 6px}
-  .card{padding:10px 14px;border-radius:10px;break-inside:avoid;border-color:#ddd}
-  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:14px 18px;border-radius:12px;gap:12px}
-  .hero .big{font-size:32px}.mini{padding:8px 12px;min-width:120px}.mini b{font-size:17px}
-  .bars{height:60px;margin-top:6px}.row2{gap:8px}#ouComp{font-size:11.5px!important;margin-top:8px!important}#pTxt{font-size:11px!important;margin:4px 0 0}.brand span{font-size:11px}.ep{font-size:11.5px}.pertes{font-size:11.5px}.ep{margin-top:6px;gap:4px 10px}.pertes{margin-top:8px;gap:5px 10px}
-  .card h2{font-size:14px}.gros{font-size:22px}
-  #pResume{display:block}
-  .bars i,.ep .b,.pertes .b,.app i,.chip[aria-pressed=true]{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute)}
+.ref{border-left:3px solid var(--ink);padding:6px 12px;margin:0 0 6px;font-size:14px}
+.ref.h{border-color:var(--heat)}
+.weekbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.weekbar select{width:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;background:currentColor}
+.load{padding:40px 0;color:var(--mute)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:24px;font-size:15px}
+.notes p{margin:4px 0}
+.export{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.foot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.logos{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.logos img{display:block;height:auto;background:#fff;border-radius:6px;padding:6px}
+.foot p{margin:4px 0;font-size:14px;color:var(--mute)}.foot a{color:var(--ink)}
+@media(max-width:900px){.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.per{grid-template-columns:repeat(2,minmax(0,1fr))}.top{flex-direction:column-reverse}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#2F8F83"/><path d="M11 23 L22 13 L33 23 M15 20 V32 H29 V20" fill="none" stroke="#FFFDF9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="12" r="4" fill="#F2B33D"/></svg>
-    <div><b data-t="titre"></b><span data-t="soustitre"></span></div>
-  </div>
-  <nav>
-    <a href="#methode" data-t="nMethode"></a><a href="#export" data-t="nExport"></a><a href="#contact" data-t="nContact"></a>
-    <div class="lang" role="group" aria-label="Langue / Taal / Language"><button type="button" data-l="fr">FR</button><button type="button" data-l="nl">NL</button><button type="button" data-l="en">EN</button></div>
-  </nav>
-</header>
 
-<main>
-  <section id="form" class="card" aria-labelledby="hMaison">
-    <h2 id="hMaison" data-t="maison"></h2>
-    <div><div class="lab" data-t="construite"></div><div class="grid3" id="per"></div></div>
-    <div><div class="lab" data-t="voisins"></div><div class="grid3" id="typo"></div></div>
-    <div>
-      <div class="lab" data-t="dimensions"></div>
-      <label class="rg"><span><span data-t="S"></span><strong id="vS"></strong></span><input type="range" id="S" min="50" max="200" step="1"></label>
-      <label class="rg"><span><span data-t="H"></span><strong id="vH"></strong></span><input type="range" id="H" min="3" max="9" step="3"></label>
-      <label class="rg"><span><span data-t="R"></span><strong id="vR"></strong></span><input type="range" id="R" min="0.25" max="2" step="0.01"></label>
-      <label class="rg"><span><span data-t="W"></span><strong id="vW"></strong></span><input type="range" id="W" min="0.1" max="0.6" step="0.01"></label>
-      <label class="rg"><span><span data-t="O"></span><strong id="vO"></strong></span><input type="range" id="O" min="0" max="359" step="1"></label>
-      <label class="rg"><span><span data-t="pente"></span><strong id="vT"></strong></span><input type="range" id="T" min="0" max="60" step="1"></label>
-      <div class="tags" id="tags"></div>
-    </div>
-    <div>
-      <div class="lab" data-t="climat"></div>
-      <label class="rg" style="margin-bottom:10px"><span data-t="lieu"></span><select class="sel" id="ville"></select></label>
-      <div class="grid3" id="hor"></div>
-      <div class="grid2" id="ssp" style="margin-top:8px"></div>
-      <p class="note" id="cnote"></p>
-    </div>
-    <div>
-      <div class="lab" data-t="ventil"></div>
-      <div class="grid2" id="vsys"></div>
-      <p class="note" id="vnote"></p>
-    </div>
-    <div id="refBloc" hidden>
-      <div class="lab" data-t="test"></div>
-      <select class="sel" id="refSel" aria-label="Bâtiment de test"></select>
-      <div class="tip" id="refTxt" style="margin-top:10px;font-size:13.5px"></div>
-    </div>
-    <details>
-      <summary data-t="avance"></summary>
-      <label class="rg" style="margin-top:12px"><span><span data-t="vp"></span><strong id="vvp"></strong></span><input type="range" id="vp" min="0" max="1.5" step="0.05"></label>
-      <label class="rg"><span><span data-t="va"></span><strong id="vva"></strong></span><input type="range" id="va" min="0" max="1" step="0.05"></label>
-      <label class="rg" id="etaL"><span><span data-t="eta"></span><strong id="veta"></strong></span><input type="range" id="eta" min="0.5" max="0.95" step="0.05"></label>
-      <label class="rg"><span><span data-t="inf"></span><strong id="vinf"></strong></span><input type="range" id="inf" min="0.05" max="1.5" step="0.01"></label>
-      <p class="note" data-t="infilt"></p>
-    </details>
-  </section>
+<div class="band"><div class="wrap">
+  <div class="top"><div><h1 data-t="titre"></h1><p class="lead" data-t="intro"></p></div>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="false">EN</button><button type="button" data-l="fr" aria-pressed="false">FR</button></div></div>
+</div></div>
 
-  <div id="col">
-    <section class="card" id="pResume"><h2 data-t="pTitre"></h2><p class="note" id="pTxt" style="color:var(--ink);font-size:12px"></p></section>
-    <section class="hero" aria-live="polite" id="hero"></section>
-    <section class="card" id="moisCard" aria-labelledby="hMois">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
-        <h2 id="hMois" data-t="mois"></h2>
-        <div class="legend"><span><i style="background:var(--teal)"></i><span data-t="lChaud"></span></span><span><i style="background:var(--coral)"></i><span data-t="lFroid"></span></span></div>
-      </div>
-      <div class="bars" id="bars"></div>
-      <div class="mois" id="moisL"></div>
-    </section>
-    <section class="card" aria-labelledby="hOu">
-      <h2 id="hOu" data-t="ouT"></h2><p class="note" data-t="ouS"></p>
-      <div class="pertes" id="pertes"></div>
-      <p style="margin:16px 0 0;font-size:14px" id="ouComp"></p>
-      <div class="app" id="app"></div>
-      <div class="legend" id="appL" style="margin-top:8px;flex-wrap:wrap"></div>
-      <p class="note noprint" id="ouNote"></p>
-    </section>
-    <div class="row2">
-      <section class="card" aria-labelledby="hEp"><h2 id="hEp" data-t="epoques"></h2><div class="ep" id="ep"></div></section>
-      <section class="card hab" aria-labelledby="hHab">
-        <h2 id="hHab" data-t="habitudes"></h2>
-        <label class="rg" style="margin-top:12px"><span><span data-t="occ"></span><strong id="vocc"></strong></span><input type="range" id="occ" min="16" max="24" step="0.5"></label>
-        <label class="rg"><span><span data-t="red"></span><strong id="vred"></strong></span><input type="range" id="red" min="10" max="20" step="0.5"></label>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-          <label style="display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px"><input type="checkbox" id="cs" style="width:20px;height:20px;accent-color:var(--teal)"><span data-t="clim"></span></label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:14px"><span data-t="froidA"></span><select class="sel" id="froid" style="width:auto"></select></label>
-        </div>
-        <div class="ligne" style="margin-bottom:6px">
-          <label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="nv" style="width:20px;height:20px;accent-color:var(--teal)"><span data-t="nuitL"></span></label>
-          <select class="sel" id="nva" style="width:auto" aria-label="Ouverture"></select>
-        </div>
-        <p class="note" data-t="nuitN" style="margin:0 0 12px"></p>
-        <label class="rg"><span data-t="presence"></span><select class="sel" id="preset"></select></label>
-        <div class="semaine" id="grille" role="group"></div>
-        <p class="note" id="hsem"></p>
-      </section>
+<div class="band" style="padding-top:0"><div class="wrap grid">
+  <aside class="panel" aria-label="Building">
+    <div class="f"><span class="lab" data-t="periode"></span><div class="seg per" id="per"></div></div>
+    <div class="f"><label for="S"><span data-t="S"></span><output id="oS"></output></label><input type="range" id="S" min="50" max="200" step="1"></div>
+    <div class="f"><span class="lab"><span data-t="H"></span><output id="oH"></output></span><div class="seg hs" id="H"></div></div>
+    <div class="f"><label for="R"><span data-t="R"></span><output id="oR"></output></label><input type="range" id="R" min="0.25" max="2" step="0.01"></div>
+    <div class="f"><label for="W"><span data-t="W"></span><output id="oW"></output></label><input type="range" id="W" min="0.1" max="0.6" step="0.01"></div>
+    <div class="f"><label for="O"><span data-t="O"></span><output id="oO"></output></label><input type="range" id="O" min="0" max="359" step="1"></div>
+    <hr>
+    <h3 data-t="climat"></h3>
+    <div class="f"><label for="ville" data-t="ville"></label><select id="ville"></select></div>
+    <div class="f"><label for="scen" data-t="scenario"></label><select id="scen"></select><p class="note" id="cnote"></p></div>
+    <hr>
+    <h3 data-t="consignes"></h3>
+    <div class="f"><label for="occ"><span data-t="occ"></span><output id="oocc"></output></label><input type="range" id="occ" min="16" max="24" step="0.5"></div>
+    <div class="f"><label for="red"><span data-t="red"></span><output id="ored"></output></label><input type="range" id="red" min="10" max="20" step="0.5"></div>
+    <div class="f" id="fFroid"><label for="froid"><span data-t="froid"></span><output id="ofroid"></output></label><input type="range" id="froid" min="22" max="30" step="0.5"></div>
+    <hr>
+    <h3 data-t="ventT"></h3>
+    <div class="f"><span class="lab" data-t="ventSys"></span><div class="seg hs" id="mv"></div></div>
+    <div id="ventReg">
+      <div class="f"><label for="vp"><span data-t="vp"></span><output id="ovp"></output></label><input type="range" id="vp" min="0" max="2" step="0.05"></div>
+      <div class="f"><label for="va"><span data-t="va"></span><output id="ova"></output></label><input type="range" id="va" min="0" max="1" step="0.05"></div>
     </div>
-    <div class="tip" id="tip"></div>
-    <div class="row2">
-      <section class="card" aria-labelledby="hFact">
-        <h2 id="hFact" data-t="factT"></h2>
-        <div class="grid2 sys noprint" id="chsys" style="margin-top:14px"></div>
-        <label class="rg" id="emL" style="margin-top:10px"><span data-t="emL"></span><select class="sel" id="em"></select></label>
-        <div style="margin-top:12px"><div class="gros" id="cout"></div><p class="note" id="achat" style="margin-top:4px"></p></div>
-        <div class="scroll" style="margin-top:12px"><table id="cmpSys"></table></div>
-        <div class="lab noprint" style="margin-top:14px" data-t="prixL"></div>
-        <div class="prix noprint">
-          <label><span data-t="pg"></span><input type="number" id="pg" min="0" max="1" step="0.01"></label>
-          <label><span data-t="pe"></span><input type="number" id="pe" min="0" max="1.5" step="0.01"></label>
-          <label><span data-t="pm"></span><input type="number" id="pm" min="0" max="5" step="0.01"></label>
-        </div>
-        <p class="note noprint" data-t="factN"></p>
-      </section>
-      <section class="card" id="puisCard" aria-labelledby="hPuis">
-        <h2 id="hPuis" data-t="puisT"></h2><p class="note" data-t="puisS"></p>
-        <div id="courbe" style="margin-top:10px"></div>
-        <p style="margin:10px 0 0;font-size:14px" id="puisTxt"></p>
-      </section>
-    </div>
-    <section class="card" id="semCard" aria-labelledby="hSem">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <h2 id="hSem" data-t="semaineT"></h2><select class="sel" id="sem" style="width:auto"></select>
-      </div>
-      <div class="legend" id="legSem" style="margin-top:10px"></div>
-      <div id="chart"></div>
-    </section>
-    <section class="card" id="parCard" aria-labelledby="hPar">
-      <h2 id="hPar" data-t="params"></h2><p class="note" data-t="paramsS"></p>
-      <div class="scroll"><table id="tab"></table></div>
-    </section>
-    <section class="card" id="export" aria-labelledby="hEx">
-      <h2 id="hEx" data-t="nExport"></h2><p class="note" data-t="exS"></p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px" id="exB"></div>
-      <div style="margin-top:10px"><button type="button" class="btn" id="impr"></button></div>
-    </section>
-  </div>
-</main>
+    <p class="note" id="ach" style="margin-bottom:14px"></p>
+    <div class="f"><span class="lab" data-t="froidSys"></span><div class="seg hs" id="cs"></div></div>
+    <hr>
+    <h3 data-t="presence"></h3>
+    <div class="f"><label for="preset" data-t="profil"></label><select id="preset"></select></div>
+    <div class="pres" id="pres" role="grid"></div>
+    <div class="pacts"><button type="button" id="copLun" data-t="copLun"></button><button type="button" id="vider" data-t="vider"></button></div>
+    <p class="note" id="hpres"></p>
+    <hr>
+    <div class="f"><label for="test" data-t="test"></label><select id="test"><option value="" data-t="choisir"></option></select><p class="note" data-t="testnote"></p></div>
+    <div class="row"><button class="btn" id="copier" type="button" data-t="copier"></button><button class="btn" id="reset" type="button" data-t="reset"></button></div>
+    <input class="lien" id="lien" readonly aria-label="Link">
+    <p class="note" id="copie" aria-live="polite"></p>
+    <p class="note" data-t="plages"></p>
+  </aside>
+  <main id="res"><p class="load" id="load" data-t="charge"></p></main>
+</div></div>
 
-<div class="methode" id="methode"><section class="card"><h2 data-t="nMethode"></h2><p data-t="m1"></p><p data-t="m2"></p><p data-t="m3"></p></section></div>
+<div class="band" style="background:var(--panel)"><div class="wrap notes">
+  <div><h2 data-t="n1t"></h2><p data-t="n1a"></p><p data-t="n1b"></p></div>
+  <div><h2 data-t="n2t"></h2><p data-t="n2a"></p><p data-t="n2b"></p></div>
+  <div><h2 data-t="n3t"></h2><p data-t="n3a"></p><p data-t="n3b"></p></div>
+</div></div>
 
-<footer id="contact"><div class="wrap">
-  <div class="txt">
+<footer class="band"><div class="wrap foot">
+  <div>
     <h2 data-t="contactT"></h2>
     <p><span data-t="contact"></span> <a href="mailto:antoine.dumont@umons.ac.be">antoine.dumont@umons.ac.be</a></p>
     <p data-t="equipe"></p>
     <p data-t="financement"></p>
   </div>
   <div class="logos">
-    <img src="../logos/iles.png" onerror="this.onerror=null;this.src='logos/iles.png'" width="96" height="108" alt="ILES – Integrated Local Energy Systems">
-    <img src="../logos/umons.png" onerror="this.onerror=null;this.src='logos/umons.png'" width="140" height="48" alt="UMONS – Université de Mons">
-    <img src="../logos/feder.png" onerror="this.onerror=null;this.src='logos/feder.png'" width="250" height="75" alt="En mieux – Cofinancé par l'Union européenne – Wallonie">
+    <img src="logos/iles.png" width="96" height="108" alt="ILES – Integrated Local Energy Systems">
+    <img src="logos/umons.png" width="140" height="48" alt="UMONS – Université de Mons">
+    <img src="logos/feder.png" width="250" height="75" alt="En mieux – Cofinancé par l'Union européenne – Wallonie">
   </div>
-  <p class="cred" data-t="credits"></p>
 </div></footer>
-
-<script src="moteur_v1.js?v=1"></script>
+<script src="moteur.js?v=6"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const PUBLIC = "https://antodumont10.github.io/5r3c-explorer/";
 const META = { n: 35041, ts: 0.25, t0: 0, colonnes: ["T_ext","T_sky","I_h","AZEN","AAZM","DNI","Id_0","Id_45","Id_90","Id_135","Id_180","Id_225","Id_270","Id_315","Tset","Tcool","ach"], azimuts: [0,45,90,135,180,225,270,315] };
-const PERS = ["P1", "P2", "P3", "P4", "P5", "P6"], TYPOS = ["4f", "3f", "2f"];
-const VILLES = ["Uccle", "Arlon", "Charleroi", "Liege", "Mons", "Namur"];
-const FICH = { h: "MPI_hist_2006-2020", m50: "MPI_ssp245_2041-2060", m90: "MPI_ssp245_2081-2100", f50: "MPI_ssp585_2041-2060", f90: "MPI_ssp585_2081-2100" };
-const PNOM = ["R1", "R2", "R3", "R4", "C_in", "C_env", "C_fl"], PSC = [1e3, 1e3, 1e3, 1e3, 1e-3, 1e-3, 1e-3], PUNIT = ["K/kW", "K/kW", "K/kW", "K/kW", "kWh/K", "kWh/K", "kWh/K"];
-const INF = 0.12;   // infiltration de la base TRNSYS [h⁻¹]
-const VSYS = [{ vp: 0.75, va: 0.25 }, { vp: 0.5, va: 0.3 }, { vp: 0.5, va: 0.3 }, { vp: 0, va: 0 }];   // naturelle, simple flux, double flux, aucune   // naturelle (débits de la base TRNSYS), simple flux, double flux
-const DM = "";   // météo : à côté de la page (site publié) ; sinon dossier parent (06_outil_web/v1), puis meteo_bis/
+const PERS = ["P1", "P2", "P3", "P4", "P5", "P6"];
+const PNOM = ["R1","R2","R3","R4","C_in","C_env","C_fl"];
+const PUNIT = ["K/kW","K/kW","K/kW","K/kW","kWh/K","kWh/K","kWh/K"];
+const PSC = [1e3,1e3,1e3,1e3,1e-3,1e-3,1e-3];
+const SEM = [14, 98, 190, 280];
+// presence: 7 days (Monday..Sunday) x 24 hours, 1 = at home. Weather timeline: day 0 = Thursday, days 2 and 3 = weekend.
 const plage = (...pl) => Array.from({ length: 24 }, (_, h) => pl.some(([a, b]) => h >= a && h < b) ? 1 : 0);
 const semaine = (wd, we) => [0, 1, 2, 3, 4, 5, 6].map((d) => (d < 5 ? wd : we).slice());
 const PRESETS = [semaine(plage([6, 8], [18, 22]), plage([9, 24])), semaine(plage([7, 23]), plage([8, 24])),
   semaine(plage([0, 24]), plage([0, 24])), semaine(plage([6, 7], [19, 23]), plage([9, 24]))];
 const cl = (o) => JSON.parse(JSON.stringify(o));
-const DEF = { P: "P3", ty: "2f", S: 95, H: 6, R: 1, W: 0.3, O: 0, T: 35, v: 0, hz: 0, sp: 1, occ: 20, red: 16, cs: 0, froid: 26, pr: 0, pl: cl(PRESETS[0]), vs: 0, vp: 0.75, va: 0.25, eta: 0.8,
-  nv: 0, nva: 1, ch: 0, em: 1, pg: 0.13, pe: 0.36, pm: 1.40, inf: INF, ref: "" };
-// ventilation de nuit en été : débits ajoutés [h⁻¹], de mai à septembre, 22 h – 7 h, si T_int > 22 °C et T_ext < T_int − 1 K
-const NUIT = [1, 2, 4], nuitDe = (a) => ({ ach: a, h0: 22, h1: 7, tin: 22, dT: 1, mois: [4, 8] });
-// systèmes de chauffage : rendement saisonnier (gaz : sur PCS, comme la facture), CO₂ [kg par unité achetée]
-const SYS = { rg: 0.90, rm: 0.85, kWhL: 10, co2g: 0.184, co2m: 2.67, co2e: 0.18 };
-const TW = [35, 45, 55];   // température d'eau de départ à −8 °C dehors (loi d'eau), selon les émetteurs
-const SAISON = [9, 10, 11, 0, 1, 2, 3];   // octobre à avril
-const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+const VILLES = ["Uccle", "Arlon", "Charleroi", "Liege", "Mons", "Namur"];
+const SCENS = ["ERA5_hist_2006-2020", "MPI_hist_2006-2020", "MPI_ssp245_2041-2060", "MPI_ssp245_2081-2100", "MPI_ssp585_2041-2060", "MPI_ssp585_2081-2100"];
+const fichierMeteo = (v, k) => v === 0 ? "meteo.txt" : `meteo/${VILLES[v]}_${SCENS[k]}.txt`;
+const DEF = { P: "P1", S: 137, H: 6, R: 1.12, W: 0.35, O: 0, occ: 20, red: 16, froid: 23, pl: cl(PRESETS[0]), v: 0, k: 0, mv: 1, vp: 0.75, va: 0.25, cs: 0 };
+const INF = 0.12;   // infiltration of the TRNSYS database [1/h], constant
 const TX = {
- fr: { titre: "Combien chauffe ma maison ?", soustitre: "Le besoin d'une maison belge, construite de 1900 à aujourd'hui, dans le climat d'aujourd'hui ou de 2100",
-  nMethode: "Méthode", nExport: "Export", nContact: "Contact", maison: "Votre maison", construite: "Construite", voisins: "Voisins", dimensions: "Dimensions",
-  pers: ["avant 1946", "1946–1970", "1971–1990", "1991–2005", "2006–2011", "depuis 2012"],
-  typos: ["4 façades", "3 façades", "2 façades"],
-  S: "Surface au sol", H: "Hauteur sous toiture", R: "Façade / profondeur", W: "Part vitrée des façades", O: "Orientation de la façade avant", pente: "Pente du toit",
-  niv: (n) => n > 1 ? `${n} niveaux` : "1 niveau", plat: "toit plat", ori: ["sud", "sud-ouest", "ouest", "nord-ouest", "nord", "nord-est", "est", "sud-est"],
-  tagF: (L, l) => `Façade ${L} m × profondeur ${l} m`, tagC: "Combles chauffés", tagV: (v) => `Volume chauffé ${v} m³`,
-  climat: "Climat", lieu: "Lieu", villes: ["Uccle (année type)", "Arlon", "Charleroi", "Liège", "Mons", "Namur"],
-  hor: ["Aujourd'hui", "2050", "2090"], ssp: ["Modéré (SSP2-4.5)", "Fort (SSP5-8.5)"],
-  cU: "Année type d'Uccle : le climat d'apprentissage du modèle.",
-  cM: "Années types du modèle régional MAR (ULiège, Doutreloup et Fettweis 2021, CC BY 4.0), forcé par MPI-ESM1.2. « Aujourd'hui » = 2006–2020 du même modèle.",
-  ventil: "Ventilation", vsys: ["Naturelle", "Simple flux", "Double flux", "Aucune"],
-  vN: ["Grilles ou fenêtres, sans ventilateur. Débits de la base TRNSYS : 0,75 h⁻¹ quand on est là, 0,25 h⁻¹ sinon.",
-    "Extraction mécanique en continu (cuisine, salle de bain, WC) : 0,5 h⁻¹, 0,3 h⁻¹ en absence. Pas de récupération de chaleur.",
-    (e) => `Insufflation et extraction (0,5 h⁻¹, 0,3 h⁻¹ en absence). L'air neuf est réchauffé par l'air extrait : ${e} % de la chaleur récupérée, sauf quand il fait plus de 18 °C dehors.`, "Pas de système : l'air ne se renouvelle que par les fuites (infiltration). C'est le cas de beaucoup de maisons anciennes. Réglez l'infiltration dans les réglages avancés."],
-  eta: "Rendement de récupération",
-  avance: "Réglages avancés : ventilation", vp: "Ventilation quand on est là [h⁻¹]", va: "Ventilation en absence [h⁻¹]",
-  infilt: "Infiltration de la base TRNSYS : 0,12 h⁻¹. Une maison ancienne non rénovée en a souvent bien plus, de l'ordre de 0,5 h⁻¹ ou davantage. Elle s'ajoute à la ventilation et n'est jamais récupérée.", inf: "Infiltration (fuites d'air) [h⁻¹]",
-  test: "Bâtiment de test avec référence TRNSYS", choisir: (n) => `Choisir un des ${n} bâtiments de test de cette période…`, testnote: "Maisons de la base v1 jamais vues par le réseau. Le site recharge leur géométrie et compare au résultat TRNSYS.", refko: "Référence TRNSYS masquée : elle a été calculée à Uccle avec les réglages par défaut (20 / 16 °C, présence matin et soir, ventilation naturelle, sans climatisation ni ouverture de nuit).", refDef: "Remettre les réglages par défaut", ref: (h, m, r, e) => `TRNSYS : ${h} kWh (${m} kWh/m²). Ce site : ${r} kWh, soit ${e} %.`,
-  kChaud: "Chauffage sur une année", parM2: (x) => `soit ${x} kWh par m² de plancher`, froid: "Refroidissement", pointe: "Puissance de pointe",
-  surch: "Surchauffe", surchV: (h) => `${h} h`, surchS: "au-dessus de 26 °C, sans climatisation", pointeS: "moyenne sur 1 h",
-  calc: (ms) => `Calculé en ${ms} ms dans votre navigateur. Écart typique avec une simulation détaillée TRNSYS : moins de 1 % sur le chauffage, environ 10 % sur le refroidissement (sous-estimé).`,
-  vsref: (h) => `Par rapport à aujourd'hui (2006–2020, même lieu, même modèle climatique) : chauffage ${h}.`,
-  mois: "Mois par mois", lChaud: "Chauffage", lFroid: "Refroidissement", ml: ["jan", "fév", "mar", "avr", "mai", "juin", "juil", "août", "sep", "oct", "nov", "déc"],
-  epoques: "La même maison, construite à une autre époque",
-  habitudes: "Vos habitudes", occ: "Chauffage quand on est là", red: "La nuit et en absence", clim: "Climatisation", froidA: "au-delà de",
-  presence: "Présence à la maison", presets: ["Matin et soir, week-end à la maison", "Télétravail", "Toute la journée", "Longues journées de travail", "Personnalisé"],
-  jours: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"], hsem: (h) => `${h} h par semaine à la maison. Cliquez sur les heures pour les changer.`,
-  tip: (p, k) => `Un degré de moins sur les deux consignes : environ ${p} % de chauffage en moins (${k} kWh par an).`,
-  semaineT: "Une semaine en détail", sem: ["Mi-janvier", "Début avril", "Mi-juillet", "Début octobre"],
-  leg: ["Intérieur [°C]", "Extérieur [°C]", "Chauffage [kW]", "Refroidissement [kW]"],
-  params: "Les 7 paramètres du modèle", paramsS: "Prédits par le réseau de neurones v1.0 à partir de la description (± : écart entre les 5 réseaux de l'ensemble).",
-  th: ["", "Rôle", "Valeur", "Unité", "±"],
-  desc: ["Air intérieur ↔ masse des murs", "Masse des murs ↔ extérieur", "Air intérieur ↔ dalle", "Dalle ↔ sol (EN ISO 13370)", "Air et mobilier", "Murs, cloisons, planchers (et demi-murs mitoyens)", "Dalle sur sol"],
-  rwin: (u) => `Fenêtres (U_w = ${u} W/m²K)`, solT: (u, a) => `Sol : U ISO 13370 = ${u} W/m²K, T_sol(t) d'amplitude ${a} K`,
-  exS: "CSV avec séparateur point-virgule et virgule décimale (Excel en français).", exB: ["Paramètres et résultats", "Série horaire", "Bilan mensuel"],
-  m1: "Le modèle 5R3C représente la maison par trois températures : l'air intérieur, la masse des murs et la dalle sur sol, reliées par sept résistances et capacités thermiques. Les fenêtres, le soleil, le ciel, la ventilation et le sol (EN ISO 13370, température du sol qui varie au fil de l'année) y sont décrits comme dans une simulation détaillée.",
-  m2: "Les sept paramètres ont été identifiés sur 5400 simulations TRNSYS de maisons belges (6 périodes TABULA, 4, 3 et 2 façades, toits plats et en pente de 0 à 60° avec combles chauffés). Un seul réseau de neurones les prédit à partir de la description : erreur médiane 0,5 à 1,2 % selon le paramètre, et 0,6 % sur le chauffage annuel des maisons de test.",
-  m3: "La ventilation est une entrée du modèle, pas un paramètre identifié : le système choisi fixe le débit d'air, l'infiltration s'y ajoute, et le double flux est représenté par un rendement de récupération sur le débit de ventilation. Limites : maisons rectangulaires d'une seule zone, sans gains internes ; les murs mitoyens supposent un voisin à la même température ; le refroidissement est sous-estimé d'environ 10 %. Modèle 5R3C v1.0, thèse d'Antoine Dumont, UMONS.",
-  contactT: "Contact", contact: "Questions, données ou collaboration :",
-  equipe: "Antoine Dumont, Véronique Feldheim, Paul Lybaert. Service de Thermique et Combustion, Faculté Polytechnique, Université de Mons, Belgique.",
-  credits: "Climats : modèle MAR, ULiège (CC BY 4.0) · Modèle 5R3C v1.0",
-  financement: "Cette recherche est financée par le projet ILES_UMONS_technologies énergétiques et outils du portefeuille ILES (Integrated Local Energy Systems) FEDER-FTJ (« Une Wallonie orientée vers la transition juste »), cofinancé par l'Union européenne et la Wallonie.",
-
-  ouT: "Où part la chaleur", ouS: "Pertes d'octobre à avril, calculées par le modèle à chaque quart d'heure.",
-  postes: ["Murs", "Toit", "Fenêtres", "Sol", "Air renouvelé"],
-  ouComp: (c, s) => `Ces pertes sont compensées par le chauffage (${c} %) et par le soleil (${s} %).`,
-  appL: ["Chauffage", "Soleil par les fenêtres", "Soleil sur murs et toit (moins le rayonnement vers le ciel)"],
-  ouPrem: (x, p) => `Premier poste : ${x}, ${p} % des pertes.`,
-  ouNote: "Le modèle regroupe murs et toit dans une seule résistance (R2). Ils sont séparés ici au prorata de leur U × surface pour cette période. Air renouvelé : ventilation et infiltration, après récupération de chaleur pour le double flux.",
-  nuitL: "Ouvrir les fenêtres la nuit en été", nuitA: ["entrouvertes (+1 h⁻¹)", "ouvertes (+2 h⁻¹)", "en grand, courant d'air (+4 h⁻¹)"],
-  nuitN: "De mai à septembre, entre 22 h et 7 h, quand il fait plus de 22 °C dedans et plus frais dehors. Effet calculé par le modèle, non vérifié contre TRNSYS. Le modèle sous-estime la chaleur d'été d'environ 10 %.",
-  sansNuit: (x) => `${x} sans ouvrir la nuit`,
-  factT: "Votre facture de chauffage", chsys: ["Chaudière gaz à condensation", "Chaudière mazout", "Pompe à chaleur air-eau", "Chauffage électrique direct"],
-  chcourt: ["Gaz", "Mazout", "Pompe à chaleur", "Électrique direct"],
-  emL: "Émetteurs de la pompe à chaleur", em: ["Plancher chauffant (35 °C)", "Radiateurs basse température (45 °C)", "Radiateurs classiques (55 °C)"],
-  parAn: "€ par an", co2: (x) => `${x} t de CO₂ par an`,
-  achat: [(k) => `${k} kWh de gaz achetés (rendement saisonnier 90 %)`, (l) => `${l} litres de mazout (rendement saisonnier 85 %)`,
-    (k, s, a) => `${k} kWh d'électricité. Rendement moyen sur l'année (SCOP) ${s}, dont ${a} % fourni par l'appoint électrique.`, (k) => `${k} kWh d'électricité`],
-  cmpTh: ["Système", "Achat", "Coût", "CO₂"], uL: "L", uT: "t",
-  prixL: "Prix", pg: "Gaz [€/kWh]", pe: "Électricité [€/kWh]", pm: "Mazout [€/L]",
-  factN: "Chauffage seulement, sans eau chaude ni redevances fixes. Prix moyens belges de fin 2026, à remplacer par ceux de votre contrat. CO₂ : combustion du gaz (0,184 kg/kWh PCS) et du mazout (2,67 kg/L), réseau électrique belge 2025 (0,18 kg/kWh). Pompe à chaleur : COP qui suit heure par heure la température extérieure et celle de l'eau (loi d'eau), appoint électrique au-delà de la puissance conseillée, 10 % de pertes de dégivrage entre −5 et 5 °C.",
-  puisT: "Puissance à installer", puisS: "La puissance de chauffage de chaque heure de l'année, de la plus forte à la plus faible.",
-  puisTxt: (pc, f, pk, h) => `Une pompe à chaleur de ${pc} kW couvre ${f} % du besoin. La pointe de ${pk} kW vient des relances du matin les jours froids : on dépasse ${pc} kW pendant ${h} h par an seulement. Un appoint, ou une relance plus tôt, fait le reste.`,
-  puisAx: ["heures dans l'année", "kW"], puisLeg: "puissance conseillée",
-  impr: "Imprimer ou enregistrer en PDF", pTitre: "Résumé",
-  pTxt: (o) => `Maison ${o.ty}, construite ${o.per}. ${o.S} m² au sol, ${o.H}, ${o.toit}. Façade avant orientée ${o.ori}, ${o.W} % de vitrage. ${o.lieu}. Ventilation ${o.vent}. Chauffage à ${o.occ} °C quand on est là, ${o.red} °C sinon. ${o.chauf}. Calculé le ${o.date} avec le modèle 5R3C v1.0 (UMONS).`,
-  toitP: (p) => `toit en pente de ${p}°`, toitPl: "toit plat", horP: ["climat d'aujourd'hui", "climat de 2050", "climat de 2090"],
-  charge: "Chargement de la météo…", erreur: "Erreur : " },
- en: { titre: "How much does my house need to heat?", soustitre: "The demand of a Belgian house, built from 1900 to today, in today's climate or that of 2100",
-  nMethode: "Method", nExport: "Export", nContact: "Contact", maison: "Your house", construite: "Built", voisins: "Neighbours", dimensions: "Size",
-  pers: ["before 1946", "1946–1970", "1971–1990", "1991–2005", "2006–2011", "since 2012"],
-  typos: ["detached", "semi-detached", "terraced"],
-  S: "Footprint", H: "Height below the roof", R: "Front / depth", W: "Glazed share of the walls", O: "Orientation of the front", pente: "Roof pitch",
-  niv: (n) => n > 1 ? `${n} storeys` : "1 storey", plat: "flat roof", ori: ["south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"],
-  tagF: (L, l) => `Front ${L} m × depth ${l} m`, tagC: "Heated attic", tagV: (v) => `Heated volume ${v} m³`,
-  climat: "Climate", lieu: "Place", villes: ["Uccle (typical year)", "Arlon", "Charleroi", "Liège", "Mons", "Namur"],
-  hor: ["Today", "2050", "2090"], ssp: ["Moderate (SSP2-4.5)", "High (SSP5-8.5)"],
-  cU: "Typical year of Uccle: the training climate of the model.",
-  cM: "Typical years from the regional model MAR (ULiège, Doutreloup and Fettweis 2021, CC BY 4.0), driven by MPI-ESM1.2. “Today” = 2006–2020 of the same model.",
-  ventil: "Ventilation", vsys: ["Natural", "Exhaust only", "Balanced", "None"],
-  vN: ["Trickle vents or windows, no fan. Airflows of the TRNSYS database: 0.75 h⁻¹ when at home, 0.25 h⁻¹ otherwise.",
-    "Continuous mechanical exhaust (kitchen, bathroom, toilet): 0.5 h⁻¹, 0.3 h⁻¹ when away. No heat recovery.",
-    (e) => `Mechanical supply and exhaust (0.5 h⁻¹, 0.3 h⁻¹ when away). Fresh air is warmed by the exhaust air: ${e} % of the heat recovered, except when it is above 18 °C outside.`, "No system: air is only renewed through leaks (infiltration). This is the case of many old houses. Set the infiltration in the advanced settings."],
-  eta: "Heat recovery efficiency",
-  avance: "Advanced: ventilation", vp: "Ventilation when at home [h⁻¹]", va: "Ventilation when away [h⁻¹]",
-  infilt: "Infiltration of the TRNSYS database: 0.12 h⁻¹. An old unrenovated house often has much more, around 0.5 h⁻¹ or above. It adds to the ventilation and is never recovered.", inf: "Infiltration (air leaks) [h⁻¹]",
-  test: "Test building with a TRNSYS reference", choisir: (n) => `Choose one of the ${n} test buildings of this period…`, testnote: "Houses of the v1 database never seen by the network. The page loads their geometry and compares with the TRNSYS result.", refko: "TRNSYS reference hidden: it was computed in Uccle with the default settings (20 / 16 °C, morning and evening presence, natural ventilation, no cooling or night opening).", refDef: "Back to the default settings", ref: (h, m, r, e) => `TRNSYS: ${h} kWh (${m} kWh/m²). This page: ${r} kWh, or ${e} %.`,
-  kChaud: "Heating over one year", parM2: (x) => `or ${x} kWh per m² of floor`, froid: "Cooling", pointe: "Peak power",
-  surch: "Overheating", surchV: (h) => `${h} h`, surchS: "above 26 °C, without cooling", pointeS: "1-hour mean",
-  calc: (ms) => `Computed in ${ms} ms in your browser. Typical gap with a detailed TRNSYS simulation: below 1 % for heating, about 10 % for cooling (underestimated).`,
-  vsref: (h) => `Compared with today (2006–2020, same place, same climate model): heating ${h}.`,
-  mois: "Month by month", lChaud: "Heating", lFroid: "Cooling", ml: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  epoques: "The same house, built at another time",
-  habitudes: "Your habits", occ: "Heating when at home", red: "At night and when away", clim: "Air conditioning", froidA: "above",
-  presence: "At home", presets: ["Morning and evening, weekends at home", "Working from home", "All day", "Long working days", "Custom"],
-  jours: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], hsem: (h) => `${h} h per week at home. Click the hours to change them.`,
-  tip: (p, k) => `One degree less on both set-points: about ${p} % less heating (${k} kWh per year).`,
-  semaineT: "One week in detail", sem: ["Mid-January", "Early April", "Mid-July", "Early October"],
-  leg: ["Indoor [°C]", "Outdoor [°C]", "Heating [kW]", "Cooling [kW]"],
-  params: "The 7 parameters of the model", paramsS: "Predicted by the v1.0 neural network from the description (±: spread of the 5 networks of the ensemble).",
-  th: ["", "Role", "Value", "Unit", "±"],
-  desc: ["Indoor air ↔ wall mass", "Wall mass ↔ outside", "Indoor air ↔ slab", "Slab ↔ ground (EN ISO 13370)", "Air and furniture", "Walls, partitions, floors (and half party walls)", "Ground slab"],
-  rwin: (u) => `Windows (U_w = ${u} W/m²K)`, solT: (u, a) => `Ground: ISO 13370 U = ${u} W/m²K, T_ground(t) amplitude ${a} K`,
-  exS: "CSV with comma separator and decimal point.", exB: ["Parameters and results", "Hourly series", "Monthly balance"],
-  m1: "The 5R3C model describes the house with three temperatures: indoor air, wall mass and ground slab, linked by seven thermal resistances and capacitances. Windows, sun, sky, ventilation and ground (EN ISO 13370, with a ground temperature that varies over the year) are described as in a detailed simulation.",
-  m2: "The seven parameters were identified on 5400 TRNSYS simulations of Belgian houses (6 TABULA periods, detached, semi-detached and terraced, flat and pitched roofs from 0 to 60° with heated attics). One neural network predicts them from the description: median error 0.5 to 1.2 % depending on the parameter, and 0.6 % on the annual heating of the test houses.",
-  m3: "Ventilation is a model input, not an identified parameter: the chosen system sets the airflow, and the balanced system is a heat recovery efficiency applied to that airflow. Limits: rectangular single-zone houses without internal gains; party walls assume a neighbour at the same temperature; cooling is underestimated by about 10 %. 5R3C model v1.0, PhD thesis of Antoine Dumont, UMONS.",
+ en: { titre: "Heating and cooling of a Belgian house from five descriptors",
+  intro: "Choose the construction period, the geometry, the climate and the set-points. The neural network of that period predicts the seven parameters of the 5R3C model, which then runs one year with an ideal thermostat. No TRNSYS in this page: everything runs in your browser.",
+  climat: "Climate", ville: "Location", scenario: "Period and scenario",
+  villes: ["Uccle (Meteonorm typical year)", "Arlon", "Charleroi", "Liège", "Mons", "Namur"],
+  scens: ["2006–2020, reanalysis (ERA5)", "2006–2020, climate model (MPI)", "2041–2060, SSP2-4.5 (MPI)", "2081–2100, SSP2-4.5 (MPI)", "2041–2060, SSP5-8.5 (MPI)", "2081–2100, SSP5-8.5 (MPI)"],
+  uccle1: "Typical year of the training database",
+  cnoteU: "The networks were trained with this climate.",
+  cnoteM: "Typical years (temperature criterion) from the regional model MAR, ULiège (Doutreloup and Fettweis 2021, CC BY 4.0). Compare future periods with 2006–2020 of the same climate model (MPI), not with ERA5.",
+  vsref: (h, c) => `Compared with 2006–2020 of the same climate model, at the same place: heating ${h}, cooling ${c}.`,
+  chargeM: "Loading the weather…",
   contactT: "Contact", contact: "Questions, data or collaboration:",
   equipe: "Antoine Dumont, Véronique Feldheim, Paul Lybaert. Thermal Engineering and Combustion Unit, Faculty of Engineering, University of Mons, Belgium.",
-  credits: "Climates: MAR model, ULiège (CC BY 4.0) · 5R3C model v1.0",
   financement: "This research is funded by the project ILES_UMONS_technologies énergétiques et outils, part of the ILES (Integrated Local Energy Systems) FEDER-FTJ portfolio (“Une Wallonie orientée vers la transition juste”), co-funded by the European Union and Wallonia.",
-
-  ouT: "Where the heat goes", ouS: "Losses from October to April, computed by the model every quarter of an hour.",
-  postes: ["Walls", "Roof", "Windows", "Ground", "Fresh air"],
-  ouComp: (c, s) => `These losses are covered by heating (${c} %) and by the sun (${s} %).`,
-  appL: ["Heating", "Sun through windows", "Sun on walls and roof (minus sky radiation)"],
-  ouPrem: (x, p) => `Largest item: ${x}, ${p} % of the losses.`,
-  ouNote: "The model lumps walls and roof into one resistance (R2). They are split here by their U × area for this period. Fresh air: ventilation and infiltration, after heat recovery for the balanced system.",
-  nuitL: "Open the windows at night in summer", nuitA: ["ajar (+1 h⁻¹)", "open (+2 h⁻¹)", "wide open, cross-draught (+4 h⁻¹)"],
-  nuitN: "May to September, between 10 pm and 7 am, when it is above 22 °C inside and cooler outside. Effect computed by the model, not checked against TRNSYS. The model underestimates summer heat by about 10 %.",
-  sansNuit: (x) => `${x} without night opening`,
-  factT: "Your heating bill", chsys: ["Condensing gas boiler", "Oil boiler", "Air-to-water heat pump", "Direct electric heating"],
-  chcourt: ["Gas", "Oil", "Heat pump", "Direct electric"],
-  emL: "Heat pump emitters", em: ["Underfloor heating (35 °C)", "Low-temperature radiators (45 °C)", "Standard radiators (55 °C)"],
-  parAn: "€ per year", co2: (x) => `${x} t of CO₂ per year`,
-  achat: [(k) => `${k} kWh of gas bought (seasonal efficiency 90 %)`, (l) => `${l} litres of oil (seasonal efficiency 85 %)`,
-    (k, s, a) => `${k} kWh of electricity. Seasonal performance (SCOP) ${s}, of which ${a} % from the electric back-up.`, (k) => `${k} kWh of electricity`],
-  cmpTh: ["System", "Bought", "Cost", "CO₂"], uL: "L", uT: "t",
-  prixL: "Prices", pg: "Gas [€/kWh]", pe: "Electricity [€/kWh]", pm: "Oil [€/L]",
-  factN: "Space heating only, without hot water or fixed charges. Average Belgian prices of late 2026, to be replaced by those of your contract. CO₂: combustion of gas (0.184 kg/kWh GCV) and oil (2.67 kg/L), Belgian grid 2025 (0.18 kg/kWh). Heat pump: COP following the outdoor and water temperatures hour by hour (weather compensation), electric back-up above the advised power, 10 % defrost losses between −5 and 5 °C.",
-  puisT: "Power to install", puisS: "The heating power of each hour of the year, from highest to lowest.",
-  puisTxt: (pc, f, pk, h) => `A ${pc} kW heat pump covers ${f} % of the demand. The ${pk} kW peak comes from morning reheats on cold days: ${pc} kW is exceeded only ${h} h per year. A back-up, or an earlier reheat, does the rest.`,
-  puisAx: ["hours in the year", "kW"], puisLeg: "advised power",
-  impr: "Print or save as PDF", pTitre: "Summary",
-  pTxt: (o) => `${cap(o.ty)} house, built ${o.per}. ${o.S} m² footprint, ${o.H}, ${o.toit}. Front facing ${o.ori}, ${o.W} % glazing. ${o.lieu}. ${cap(o.vent)} ventilation. Heating at ${o.occ} °C when at home, ${o.red} °C otherwise. ${o.chauf}. Computed on ${o.date} with the 5R3C model v1.0 (UMONS).`,
-  toitP: (p) => `${p}° pitched roof`, toitPl: "flat roof", horP: ["today's climate", "2050 climate", "2090 climate"],
-  charge: "Loading the weather…", erreur: "Error: " },
- nl: { titre: "Hoeveel verwarmt mijn huis?", soustitre: "De warmtevraag van een Belgisch huis, gebouwd van 1900 tot vandaag, in het klimaat van vandaag of van 2100",
-  nMethode: "Methode", nExport: "Export", nContact: "Contact", maison: "Uw huis", construite: "Gebouwd", voisins: "Buren", dimensions: "Afmetingen",
-  pers: ["vóór 1946", "1946–1970", "1971–1990", "1991–2005", "2006–2011", "sinds 2012"],
-  typos: ["open bebouwing", "halfopen bebouwing", "gesloten bebouwing"],
-  S: "Grondoppervlakte", H: "Hoogte onder het dak", R: "Gevel / diepte", W: "Glasaandeel van de gevels", O: "Oriëntatie van de voorgevel", pente: "Dakhelling",
-  niv: (n) => n > 1 ? `${n} bouwlagen` : "1 bouwlaag", plat: "plat dak", ori: ["zuid", "zuidwest", "west", "noordwest", "noord", "noordoost", "oost", "zuidoost"],
-  tagF: (L, l) => `Gevel ${L} m × diepte ${l} m`, tagC: "Verwarmde zolder", tagV: (v) => `Verwarmd volume ${v} m³`,
-  climat: "Klimaat", lieu: "Plaats", villes: ["Ukkel (referentiejaar)", "Aarlen", "Charleroi", "Luik", "Bergen", "Namen"],
-  hor: ["Vandaag", "2050", "2090"], ssp: ["Gematigd (SSP2-4.5)", "Sterk (SSP5-8.5)"],
-  cU: "Referentiejaar van Ukkel: het klimaat waarmee het model getraind is.",
-  cM: "Referentiejaren van het regionale model MAR (ULiège, Doutreloup en Fettweis 2021, CC BY 4.0), aangestuurd door MPI-ESM1.2. „Vandaag” = 2006–2020 van hetzelfde model.",
-  ventil: "Ventilatie", vsys: ["Natuurlijk", "Mechanische afvoer", "Balansventilatie", "Geen"],
-  vN: ["Roosters of ramen, zonder ventilator. Debieten van de TRNSYS-databank: 0,75 h⁻¹ als er iemand thuis is, anders 0,25 h⁻¹.",
-    "Continue mechanische afvoer (keuken, badkamer, wc): 0,5 h⁻¹, 0,3 h⁻¹ bij afwezigheid. Geen warmteterugwinning.",
-    (e) => `Mechanische toe- en afvoer (0,5 h⁻¹, 0,3 h⁻¹ bij afwezigheid). De verse lucht wordt opgewarmd door de afgevoerde lucht: ${e} % van de warmte teruggewonnen, behalve als het buiten warmer is dan 18 °C.`, "Geen systeem: de lucht wordt enkel ververst via lekken (infiltratie). Dat is zo in veel oude huizen. Stel de infiltratie in bij de geavanceerde instellingen."],
-  eta: "Rendement van de warmteterugwinning",
-  avance: "Geavanceerd: ventilatie", vp: "Ventilatie als er iemand thuis is [h⁻¹]", va: "Ventilatie bij afwezigheid [h⁻¹]",
-  infilt: "Infiltratie van de TRNSYS-databank: 0,12 h⁻¹. Een oud, niet-gerenoveerd huis heeft vaak veel meer, rond 0,5 h⁻¹ of hoger. Ze komt bovenop de ventilatie en wordt nooit teruggewonnen.", inf: "Infiltratie (luchtlekken) [h⁻¹]",
-  test: "Testgebouw met TRNSYS-referentie", choisir: (n) => `Kies een van de ${n} testgebouwen van deze periode…`, testnote: "Huizen uit de v1-databank die het netwerk nooit gezien heeft. De pagina laadt hun geometrie en vergelijkt met het TRNSYS-resultaat.", refko: "TRNSYS-referentie verborgen: ze werd berekend in Ukkel met de standaardinstellingen (20 / 16 °C, aanwezig 's ochtends en 's avonds, natuurlijke ventilatie, zonder koeling of nachtelijke opening).", refDef: "Terug naar de standaardinstellingen", ref: (h, m, r, e) => `TRNSYS: ${h} kWh (${m} kWh/m²). Deze pagina: ${r} kWh, of ${e} %.`,
-  kChaud: "Verwarming over een jaar", parM2: (x) => `of ${x} kWh per m² vloer`, froid: "Koeling", pointe: "Piekvermogen",
-  surch: "Oververhitting", surchV: (h) => `${h} u`, surchS: "boven 26 °C, zonder koeling", pointeS: "gemiddelde over 1 u",
-  calc: (ms) => `Berekend in ${ms} ms in uw browser. Typisch verschil met een gedetailleerde TRNSYS-simulatie: minder dan 1 % op de verwarming, ongeveer 10 % op de koeling (onderschat).`,
-  vsref: (h) => `Ten opzichte van vandaag (2006–2020, zelfde plaats, zelfde klimaatmodel): verwarming ${h}.`,
-  mois: "Maand per maand", lChaud: "Verwarming", lFroid: "Koeling", ml: ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"],
-  epoques: "Hetzelfde huis, gebouwd in een andere periode",
-  habitudes: "Uw gewoonten", occ: "Verwarming als er iemand thuis is", red: "'s Nachts en bij afwezigheid", clim: "Airco", froidA: "boven",
-  presence: "Thuis aanwezig", presets: ["'s Ochtends en 's avonds, weekend thuis", "Thuiswerk", "De hele dag", "Lange werkdagen", "Eigen keuze"],
-  jours: ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"], hsem: (h) => `${h} u per week thuis. Klik op de uren om ze te wijzigen.`,
-  tip: (p, k) => `Eén graad lager op beide instellingen: ongeveer ${p} % minder verwarming (${k} kWh per jaar).`,
-  semaineT: "Eén week in detail", sem: ["Half januari", "Begin april", "Half juli", "Begin oktober"],
-  leg: ["Binnen [°C]", "Buiten [°C]", "Verwarming [kW]", "Koeling [kW]"],
-  params: "De 7 parameters van het model", paramsS: "Voorspeld door het neurale netwerk v1.0 op basis van de beschrijving (±: spreiding tussen de 5 netwerken van het ensemble).",
-  th: ["", "Rol", "Waarde", "Eenheid", "±"],
-  desc: ["Binnenlucht ↔ massa van de muren", "Massa van de muren ↔ buiten", "Binnenlucht ↔ vloerplaat", "Vloerplaat ↔ grond (EN ISO 13370)", "Lucht en meubilair", "Muren, binnenwanden, vloeren (en halve gemene muren)", "Vloerplaat op volle grond"],
-  rwin: (u) => `Ramen (U_w = ${u} W/m²K)`, solT: (u, a) => `Grond: U ISO 13370 = ${u} W/m²K, T_grond(t) met amplitude ${a} K`,
-  exS: "CSV met puntkomma als scheidingsteken en decimale komma.", exB: ["Parameters en resultaten", "Uurreeks", "Maandbalans"],
-  m1: "Het 5R3C-model beschrijft het huis met drie temperaturen: de binnenlucht, de massa van de muren en de vloerplaat, verbonden door zeven thermische weerstanden en capaciteiten. Ramen, zon, hemel, ventilatie en grond (EN ISO 13370, met een grondtemperatuur die over het jaar varieert) worden beschreven zoals in een gedetailleerde simulatie.",
-  m2: "De zeven parameters zijn geïdentificeerd op 5400 TRNSYS-simulaties van Belgische huizen (6 TABULA-periodes, open, halfopen en gesloten bebouwing, platte en hellende daken van 0 tot 60° met verwarmde zolder). Eén neuraal netwerk voorspelt ze op basis van de beschrijving: mediane fout 0,5 tot 1,2 % naargelang de parameter, en 0,6 % op de jaarlijkse verwarming van de testhuizen.",
-  m3: "Ventilatie is een invoer van het model, geen geïdentificeerde parameter: het gekozen systeem bepaalt het luchtdebiet, en balansventilatie wordt voorgesteld door een terugwinningsrendement op dat debiet. Beperkingen: rechthoekige huizen met één zone, zonder interne warmtewinsten; gemene muren veronderstellen een buur op dezelfde temperatuur; de koeling wordt met ongeveer 10 % onderschat. 5R3C-model v1.0, doctoraat van Antoine Dumont, UMONS.",
-  contactT: "Contact", contact: "Vragen, gegevens of samenwerking:",
-  equipe: "Antoine Dumont, Véronique Feldheim, Paul Lybaert. Dienst Thermodynamica en Verbranding, Polytechnische Faculteit, Universiteit van Bergen (UMONS), België.",
-  credits: "Klimaten: model MAR, ULiège (CC BY 4.0) · 5R3C-model v1.0",
-  financement: "Dit onderzoek wordt gefinancierd door het project ILES_UMONS_technologies énergétiques et outils van de portefeuille ILES (Integrated Local Energy Systems) EFRO-FRO („Une Wallonie orientée vers la transition juste”), medegefinancierd door de Europese Unie en Wallonië.",
-  ouT: "Waar gaat de warmte naartoe", ouS: "Verliezen van oktober tot april, door het model elk kwartier berekend.",
-  postes: ["Muren", "Dak", "Ramen", "Grond", "Verse lucht"],
-  ouComp: (c, s) => `Deze verliezen worden gedekt door de verwarming (${c} %) en door de zon (${s} %).`,
-  appL: ["Verwarming", "Zon door de ramen", "Zon op muren en dak (min de uitstraling naar de hemel)"],
-  ouPrem: (x, p) => `Grootste post: ${x}, ${p} % van de verliezen.`,
-  ouNote: "Het model groepeert muren en dak in één weerstand (R2). Ze worden hier verdeeld volgens hun U × oppervlakte voor deze periode. Verse lucht: ventilatie en infiltratie, na warmteterugwinning bij balansventilatie.",
-  nuitL: "'s Nachts de ramen openen in de zomer", nuitA: ["op een kier (+1 h⁻¹)", "open (+2 h⁻¹)", "wijd open, dwarsventilatie (+4 h⁻¹)"],
-  nuitN: "Van mei tot september, tussen 22 u en 7 u, als het binnen warmer is dan 22 °C en buiten koeler. Effect berekend door het model, niet getoetst aan TRNSYS. Het model onderschat de zomerwarmte met ongeveer 10 %.",
-  sansNuit: (x) => `${x} zonder de ramen 's nachts te openen`,
-  factT: "Uw verwarmingsfactuur", chsys: ["Condenserende gasketel", "Stookolieketel", "Lucht-waterwarmtepomp", "Directe elektrische verwarming"],
-  chcourt: ["Gas", "Stookolie", "Warmtepomp", "Direct elektrisch"],
-  emL: "Afgiftesysteem van de warmtepomp", em: ["Vloerverwarming (35 °C)", "Lagetemperatuurradiatoren (45 °C)", "Klassieke radiatoren (55 °C)"],
-  parAn: "€ per jaar", co2: (x) => `${x} t CO₂ per jaar`,
-  achat: [(k) => `${k} kWh gas aangekocht (seizoensrendement 90 %)`, (l) => `${l} liter stookolie (seizoensrendement 85 %)`,
-    (k, s, a) => `${k} kWh elektriciteit. Gemiddeld rendement over het jaar (SCOP) ${s}, waarvan ${a} % door de elektrische bijverwarming.`, (k) => `${k} kWh elektriciteit`],
-  cmpTh: ["Systeem", "Aankoop", "Kosten", "CO₂"], uL: "L", uT: "t",
-  prixL: "Prijzen", pg: "Gas [€/kWh]", pe: "Elektriciteit [€/kWh]", pm: "Stookolie [€/L]",
-  factN: "Enkel ruimteverwarming, zonder warm water of vaste kosten. Gemiddelde Belgische prijzen van eind 2026, te vervangen door die van uw contract. CO₂: verbranding van gas (0,184 kg/kWh BVW) en stookolie (2,67 kg/L), Belgisch net 2025 (0,18 kg/kWh). Warmtepomp: COP die uur per uur de buiten- en watertemperatuur volgt (stooklijn), elektrische bijverwarming boven het aanbevolen vermogen, 10 % ontdooiverliezen tussen −5 en 5 °C.",
-  puisT: "Te installeren vermogen", puisS: "Het verwarmingsvermogen van elk uur van het jaar, van het hoogste naar het laagste.",
-  puisTxt: (pc, f, pk, h) => `Een warmtepomp van ${pc} kW dekt ${f} % van de vraag. De piek van ${pk} kW komt van het opwarmen 's ochtends op koude dagen: ${pc} kW wordt slechts ${h} u per jaar overschreden. Een bijverwarming, of vroeger opwarmen, doet de rest.`,
-  puisAx: ["uren in het jaar", "kW"], puisLeg: "aanbevolen vermogen",
-  impr: "Afdrukken of opslaan als pdf", pTitre: "Samenvatting",
-  pTxt: (o) => `Huis in ${o.ty}, gebouwd ${o.per}. ${o.S} m² grondoppervlakte, ${o.H}, ${o.toit}. Voorgevel naar het ${o.ori}, ${o.W} % beglazing. ${o.lieu}. Ventilatie: ${o.vent}. Verwarming op ${o.occ} °C als er iemand thuis is, anders ${o.red} °C. ${o.chauf}. Berekend op ${o.date} met het 5R3C-model v1.0 (UMONS).`,
-  toitP: (p) => `hellend dak van ${p}°`, toitPl: "plat dak", horP: ["klimaat van vandaag", "klimaat van 2050", "klimaat van 2090"],
-  charge: "Weergegevens laden…", erreur: "Fout: " }
-};
-let L = "fr", st = cl(DEF), M = null, met = null, metRef = null, res = null, res0 = null, cmp = null, m1 = null, rf = null, sem = 0, tmr = null, jeton = 0;
-const METEO = new Map();
+  exT: "Export", exS: "Files for the current house, climate, set-points and presence. CSV with comma separators and decimal points.",
+  exB: ["Parameters and results", "Time series, 15 min", "Time series, hourly", "Monthly balance"],
+  periode: "Construction period", S: "Floor area S [m²]", H: "Height H [m]", R: "Aspect ratio R = L / l", W: "Window-to-wall ratio W", O: "Orientation O [°]",
+  consignes: "Set-points", occ: "Heating, occupied [°C]", red: "Heating, night and absence [°C]", froid: "Cooling above [°C]",
+  test: "Test building with a TRNSYS reference", choisir: "Choose one of the 100 test buildings…", testnote: "Never seen by the networks. Its TRNSYS result is shown for comparison (default set-points, presence and ventilation, without cooling, only).",
+  presence: "Presence at home", profil: "Profile", jours: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  copLun: "Copy Monday to Tuesday–Friday", vider: "Clear all", grille: "Click or drag over the hours to switch presence on or off.",
+  presets: ["Database profile (morning and evening, weekend at home)", "Teleworking", "Home all day", "Long working days", "Custom"],
+  hsem: (h) => `${h} h per week at home. The heating set-point and the ventilation follow presence.`,
+  ventT: "Ventilation and cooling", ventSys: "Ventilation system", froidSys: "Cooling system", oui: "Yes", non: "No",
+  vp: "Ventilation when occupied [h⁻¹]", va: "Ventilation when absent [h⁻¹]",
+  achTxt: (i, p, a) => `Infiltration ${i} h⁻¹, fixed (as in the TRNSYS database). Total air change: ${p} h⁻¹ when occupied, ${a} h⁻¹ when absent. Ventilation air enters at outdoor temperature (no heat recovery).`,
+  indic: "Cooling and overheating: indicative estimates. The model was validated against TRNSYS for heating only.",
+  surch: "Overheating", surchTxt: (hp, tm) => `${hp} h of them at home · T max ${tm} °C`, sansFroid: "no cooling system",
+  copier: "Copy link", reset: "Reset", copie_ok: "Link copied.", copie_ko: "Select the link above and copy it.",
+  plages: "Training ranges: S 50–200 m², H 3–9 m, R 0.25–2, W 0.10–0.60, O 0–359°. Rectangular house, four façades, flat roof, slab on ground.",
+  charge: "Loading the networks and the weather…", erreur: "The data could not be loaded: ",
+  ann: ["before 1946","1946–1970","1971–1990","1991–2005","2006–2011","2012 onwards"], etage: (n) => n + (n > 1 ? " storeys" : " storey"),
+  chaud: "Annual heating", froidA: "Annual cooling", surf: "Floor area · volume", temps: "Computing time", pointe: "peak", fen: "of windows",
+  reseau: (a) => `network ${a} ms + one year of 5R3C`,
+  moins1: (p, k) => `Lowering both heating set-points by 1 °C saves ${p} % of heating (${k} kWh per year).`,
+  ref: (P, h, eh) => `TRNSYS reference for this test building (period ${P}): heating ${h} kWh/m² (network ${eh}).`,
+  refko: "TRNSYS reference hidden: it was computed with the default set-points (20 / 16 °C), presence profile and ventilation, without cooling.",
+  t6: "Same house, six construction periods", s6: "Annual heating and cooling [kWh/m²]. The selected period is in colour.",
+  tm: "Month by month", sm: "Heating above the axis, cooling below [kWh].", mois: ["J","F","M","A","M","J","J","A","S","O","N","D"],
+  ts: "Two weeks in detail", sem: ["January","April","July","October"], jour: "day",
+  leg: ["T_in [°C]","T_ext [°C]","heating [kW]","cooling [kW]"],
+  tp: (P, a) => `The seven parameters predicted for ${P} (${a})`, sp: "Mean of the five networks of the period, with their spread. Resistances in K/kW, capacities in kWh/K.",
+  th: ["Parameter","Links","Value","Unit","Spread of 5 nets"], desc: ["air ↔ mass node","mass node ↔ outside","air ↔ slab","slab ↔ ground","air and fast surfaces","envelope and internal mass","slab on ground"],
+  rwin: (u) => `windows, fixed (U<sub>w</sub> ${u} W/m²K)`,
+  n1t: "What runs here", n1a: "Six neural networks, one per TABULA construction period (Belgium, VITO 2014). Each is an ensemble of five networks trained on 500 TRNSYS houses and tested on 100 others: median parameter error about 1 %.",
+  n1b: "The 5R3C model applies the solar gains behind the indoor surface resistance (Norton's theorem) and accounts for the solar losses through the windows and for the radiative coupling of the windows with the walls. It is the same model as the Python implementation, rewritten in JavaScript and checked on 36 houses: heating within 0.04 %.",
+  n2t: "Scenario", n2a: "Weather at a 15-minute step; irradiance on the façades computed by TRNSYS (Perez sky model) from each weather file. Presence hours are yours to choose; the database profile is 6–8 h and 18–22 h on weekdays, 9–24 h at the weekend. Default air change: ventilation 0.75 h⁻¹ when occupied and 0.25 h⁻¹ otherwise, plus 0.12 h⁻¹ of infiltration (0.87 and 0.37 h⁻¹ in total); both ventilation rates, and the presence of a ventilation or cooling system, can be changed. No internal gains.",
+  n2b: "Solar gains come from the weather only, with the angular transmittance of each period's glazing. The set-points change the inputs only: the R and C parameters do not depend on them.",
+  n3t: "Accuracy against TRNSYS", n3a: "Default set-points, no cooling: annual heating within 1.3 % for 90 % of houses in every period with the identified parameters, and within 1.9 % with the parameters predicted by the networks (as on this page). Only heating was validated: cooling and overheating are computed with the same parameters and are indicative estimates.",
+  n3b: "Outside the training ranges the networks extrapolate and results are not reliable. Antoine Dumont, UMONS, 2026." },
+ fr: { titre: "Chauffage et refroidissement d'une maison belge à partir de cinq descripteurs",
+  intro: "Choisissez la période de construction, la géométrie, le climat et les consignes. Le réseau de neurones de la période prédit les sept paramètres du modèle 5R3C, qui simule ensuite une année avec un thermostat idéal. Aucun TRNSYS dans cette page : tout tourne dans votre navigateur.",
+  climat: "Climat", ville: "Lieu", scenario: "Période et scénario",
+  villes: ["Uccle (année type Meteonorm)", "Arlon", "Charleroi", "Liège", "Mons", "Namur"],
+  scens: ["2006–2020, réanalyse (ERA5)", "2006–2020, modèle climatique (MPI)", "2041–2060, SSP2-4.5 (MPI)", "2081–2100, SSP2-4.5 (MPI)", "2041–2060, SSP5-8.5 (MPI)", "2081–2100, SSP5-8.5 (MPI)"],
+  uccle1: "Année type de la base d'apprentissage",
+  cnoteU: "Les réseaux ont été entraînés avec ce climat.",
+  cnoteM: "Années types (critère température) du modèle régional MAR, ULiège (Doutreloup et Fettweis 2021, CC BY 4.0). Comparer les périodes futures à 2006–2020 du même modèle climatique (MPI), pas à ERA5.",
+  vsref: (h, c) => `Par rapport à 2006–2020 du même modèle climatique, au même endroit : chauffage ${h}, refroidissement ${c}.`,
+  chargeM: "Chargement de la météo…",
+  contactT: "Contact", contact: "Questions, données ou collaboration :",
+  equipe: "Antoine Dumont, Véronique Feldheim, Paul Lybaert. Service de Thermique et Combustion, Faculté Polytechnique, Université de Mons, Belgique.",
+  financement: "Cette recherche est financée par le projet ILES_UMONS_technologies énergétiques et outils du portefeuille ILES (Integrated Local Energy Systems) FEDER-FTJ (« Une Wallonie orientée vers la transition juste »), cofinancé par l'Union européenne et la Wallonie.",
+  exT: "Export", exS: "Fichiers de la maison, du climat, des consignes et de la présence choisis. CSV avec séparateur point-virgule et virgule décimale (Excel en français).",
+  exB: ["Paramètres et résultats", "Série temporelle, 15 min", "Série temporelle, horaire", "Bilan mensuel"],
+  periode: "Période de construction", S: "Surface au sol S [m²]", H: "Hauteur H [m]", R: "Allongement R = L / l", W: "Taux de vitrage W", O: "Orientation O [°]",
+  consignes: "Consignes", occ: "Chauffage, présence [°C]", red: "Chauffage, nuit et absence [°C]", froid: "Refroidissement au-delà de [°C]",
+  test: "Bâtiment de test avec référence TRNSYS", choisir: "Choisir un des 100 bâtiments de test…", testnote: "Jamais vu par les réseaux. Son résultat TRNSYS est affiché pour comparaison (consignes, présence et ventilation par défaut, sans refroidissement, seulement).",
+  presence: "Présence à la maison", profil: "Profil", jours: ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"],
+  copLun: "Copier lundi sur mardi–vendredi", vider: "Tout effacer", grille: "Cliquez ou glissez sur les heures pour activer ou retirer la présence.",
+  presets: ["Profil de la base (matin et soir, week-end à la maison)", "Télétravail", "Toute la journée", "Longues journées de travail", "Personnalisé"],
+  hsem: (h) => `${h} h par semaine à la maison. La consigne de chauffage et la ventilation suivent la présence.`,
+  ventT: "Ventilation et refroidissement", ventSys: "Système de ventilation", froidSys: "Système de refroidissement", oui: "Oui", non: "Non",
+  vp: "Ventilation en présence [h⁻¹]", va: "Ventilation en absence [h⁻¹]",
+  achTxt: (i, p, a) => `Infiltration ${i} h⁻¹, fixe (comme dans la base TRNSYS). Renouvellement d'air total : ${p} h⁻¹ en présence, ${a} h⁻¹ en absence. L'air de ventilation entre à la température extérieure (sans récupération de chaleur).`,
+  indic: "Refroidissement et surchauffe : estimations indicatives. Le modèle a été validé face à TRNSYS pour le chauffage seulement.",
+  surch: "Surchauffe", surchTxt: (hp, tm) => `dont ${hp} h en présence · T max ${tm} °C`, sansFroid: "pas de système de refroidissement",
+  copier: "Copier le lien", reset: "Réinitialiser", copie_ok: "Lien copié.", copie_ko: "Sélectionnez le lien ci-dessus et copiez-le.",
+  plages: "Plages d'apprentissage : S 50–200 m², H 3–9 m, R 0,25–2, W 0,10–0,60, O 0–359°. Maison rectangulaire, quatre façades, toit plat, dalle sur sol.",
+  charge: "Chargement des réseaux et de la météo…", erreur: "Les données n'ont pas pu être chargées : ",
+  ann: ["avant 1946","1946–1970","1971–1990","1991–2005","2006–2011","à partir de 2012"], etage: (n) => n + (n > 1 ? " niveaux" : " niveau"),
+  chaud: "Chauffage annuel", froidA: "Refroidissement annuel", surf: "Surface de plancher · volume", temps: "Temps de calcul", pointe: "pointe", fen: "de fenêtres",
+  reseau: (a) => `réseau ${a} ms + une année de 5R3C`,
+  moins1: (p, k) => `Baisser les deux consignes de chauffage de 1 °C économise ${p} % du chauffage (${k} kWh par an).`,
+  ref: (P, h, eh) => `Référence TRNSYS de ce bâtiment de test (période ${P}) : chauffage ${h} kWh/m² (réseau ${eh}).`,
+  refko: "Référence TRNSYS masquée : elle a été calculée avec les consignes (20 / 16 °C), le profil de présence et la ventilation par défaut, sans refroidissement.",
+  t6: "La même maison dans les six périodes", s6: "Chauffage et refroidissement annuels [kWh/m²]. La période choisie est en couleur.",
+  tm: "Mois par mois", sm: "Chauffage au-dessus de l'axe, refroidissement en dessous [kWh].", mois: ["J","F","M","A","M","J","J","A","S","O","N","D"],
+  ts: "Deux semaines en détail", sem: ["Janvier","Avril","Juillet","Octobre"], jour: "jour",
+  leg: ["T_in [°C]","T_ext [°C]","chauffage [kW]","refroidissement [kW]"],
+  tp: (P, a) => `Les sept paramètres prédits pour ${P} (${a})`, sp: "Moyenne des cinq réseaux de la période, avec leur dispersion. Résistances en K/kW, capacités en kWh/K.",
+  th: ["Paramètre","Relie","Valeur","Unité","Dispersion des 5 réseaux"], desc: ["air ↔ nœud de masse","nœud de masse ↔ extérieur","air ↔ dalle","dalle ↔ sol","air et surfaces rapides","enveloppe et masses internes","dalle sur sol"],
+  rwin: (u) => `fenêtres, fixe (U<sub>w</sub> ${u} W/m²K)`,
+  n1t: "Ce qui tourne ici", n1a: "Six réseaux de neurones, un par période de construction TABULA (Belgique, VITO 2014). Chacun est un ensemble de cinq réseaux entraînés sur 500 maisons TRNSYS et testés sur 100 autres : erreur médiane sur les paramètres d'environ 1 %.",
+  n1b: "Le modèle 5R3C applique les gains solaires derrière la résistance superficielle intérieure (théorème de Norton) et tient compte des pertes solaires par les fenêtres et du couplage radiatif des fenêtres avec les parois. C'est le même modèle que l'implémentation Python, réécrit en JavaScript et vérifié sur 36 maisons : chauffage à 0,04 % près.",
+  n2t: "Scénario", n2a: "Météo au pas de 15 minutes ; irradiance des façades calculée par TRNSYS (ciel de Perez) à partir de chaque fichier météo. Les heures de présence sont à choisir ; le profil de la base est 6–8 h et 18–22 h en semaine, 9–24 h le week-end. Renouvellement d'air par défaut : ventilation 0,75 h⁻¹ en présence et 0,25 h⁻¹ sinon, plus 0,12 h⁻¹ d'infiltration (0,87 et 0,37 h⁻¹ au total) ; les deux débits de ventilation, et la présence d'un système de ventilation ou de refroidissement, sont réglables. Pas de gains internes.",
+  n2b: "Les gains solaires viennent de la météo seule, avec la transmittance angulaire du vitrage de chaque période. Les consignes ne changent que les entrées : les paramètres R et C n'en dépendent pas.",
+  n3t: "Précision face à TRNSYS", n3a: "Consignes par défaut, sans refroidissement : chauffage annuel à 1,3 % près pour 90 % des maisons dans chaque période avec les paramètres identifiés, et à 1,9 % près avec les paramètres prédits par les réseaux (comme sur cette page). Seul le chauffage a été validé : le refroidissement et la surchauffe sont calculés avec les mêmes paramètres et sont des estimations indicatives.",
+  n3b: "En dehors des plages d'apprentissage, les réseaux extrapolent et les résultats ne sont pas fiables. Antoine Dumont, UMONS, 2026." } };
+let rf = null;
+let L = "en", M, met, metRef = null, METEO = new Map(), REF = {}, st = cl(DEF), presCache = { k: "", p: null }, res = null, cmp = null, m1 = null, sem = 0;
 const t = (k) => TX[L][k];
-const LOC = { fr: "fr-BE", nl: "nl-BE", en: "en-GB" };
-const fmt = (x, d = 0) => (+x).toLocaleString(LOC[L], { minimumFractionDigits: d, maximumFractionDigits: d });
-
-// ───────── état <-> lien ─────────
-function lireLien() {
-  try {
-    const q = new URLSearchParams(location.hash.slice(1));
-    for (const k of ["P", "ty", "ref"]) if (q.has(k)) st[k] = q.get(k);
-    for (const k of ["S", "H", "R", "W", "O", "T", "v", "hz", "sp", "occ", "red", "cs", "froid", "pr", "vs", "vp", "va", "eta", "nv", "nva", "ch", "em", "pg", "pe", "pm", "inf"]) if (q.has(k) && Number.isFinite(+q.get(k))) st[k] = +q.get(k);
-    if (q.has("l") && TX[q.get("l")]) L = q.get("l");
-    if (![0, 1, 2, 3].includes(st.vs)) st.vs = 0; st.inf = Math.min(1.5, Math.max(0.05, st.inf)); if (![0, 1, 2].includes(st.nva)) st.nva = 1; if (![0, 1, 2, 3].includes(st.ch)) st.ch = 0; if (![0, 1, 2].includes(st.em)) st.em = 1; st.eta = Math.min(0.95, Math.max(0.5, st.eta)); if (!PERS.includes(st.P)) st.P = DEF.P; if (!TYPOS.includes(st.ty)) st.ty = DEF.ty;
-    if (st.pr < 4) st.pl = cl(PRESETS[st.pr]); else if (q.has("pl")) st.pl = q.get("pl").split(".").map((d) => Array.from({ length: 24 }, (_, h) => (parseInt(d, 36) >> h) & 1));
-  } catch (e) { st = cl(DEF); }
-}
-function ecrireLien() {
-  const q = new URLSearchParams({ l: L, P: st.P, ty: st.ty, S: st.S, H: st.H, R: st.R, W: st.W, O: st.O, T: st.T, v: st.v, hz: st.hz, sp: st.sp, occ: st.occ, red: st.red, cs: st.cs, froid: st.froid, pr: st.pr, vs: st.vs, vp: st.vp, va: st.va, eta: st.eta, nv: st.nv, nva: st.nva, ch: st.ch, em: st.em, pg: st.pg, pe: st.pe, pm: st.pm, inf: st.inf, ref: st.ref });
-  if (st.pr === 4) q.set("pl", st.pl.map((d) => d.reduce((s, b, h) => s + (b << h), 0).toString(36)).join("."));
-  history.replaceState(null, "", "#" + q.toString());
-}
-
-// ───────── contrôles ─────────
-function chips(id, labels, actif, cb, html, apres) {
-  $(id).innerHTML = labels.map((x, i) => `<button type="button" class="chip${html ? " voisin" : ""}" aria-pressed="${actif(i)}" data-i="${i}">${html ? html(i) : ""}${esc(x)}</button>`).join("");
-  $(id).querySelectorAll("button").forEach((b) => { b.onclick = () => { cb(+b.dataset.i); (apres || maj)(); }; });
-}
-const PICTO = [
-  '<svg width="54" height="30" viewBox="0 0 54 30" aria-hidden="true"><path d="M19 14 L27 7 L35 14 V27 H19 Z" fill="#F2B33D" stroke="#1F2A2E" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  '<svg width="54" height="30" viewBox="0 0 54 30" aria-hidden="true"><path d="M4 14 L12 7 L20 14 V27 H4 Z" fill="#E2D8C6" stroke="#9AA6A8" stroke-width="1.4" stroke-linejoin="round"/><path d="M20 14 L28 7 L36 14 V27 H20 Z" fill="#F2B33D" stroke="#1F2A2E" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-  '<svg width="54" height="30" viewBox="0 0 54 30" aria-hidden="true"><path d="M3 14 L10 7 L17 14 V27 H3 Z" fill="#E2D8C6" stroke="#9AA6A8" stroke-width="1.4" stroke-linejoin="round"/><path d="M17 14 L27 6 L37 14 V27 H17 Z" fill="#F2B33D" stroke="#1F2A2E" stroke-width="1.6" stroke-linejoin="round"/><path d="M37 14 L44 7 L51 14 V27 H37 Z" fill="#E2D8C6" stroke="#9AA6A8" stroke-width="1.4" stroke-linejoin="round"/></svg>'];
-function dessinerControles() {
-  document.querySelectorAll("[data-t]").forEach((e) => { const v = t(e.dataset.t); if (typeof v === "string") e.textContent = v; });
-  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === L));
-  document.documentElement.lang = L;
-  chips("per", t("pers"), (i) => PERS[i] === st.P, (i) => { st.P = PERS[i]; st.ref = ""; listeRef(); });
-  chips("typo", t("typos"), (i) => TYPOS[i] === st.ty, (i) => { st.ty = TYPOS[i]; }, (i) => PICTO[i]);
-  $("ville").innerHTML = t("villes").map((v, i) => `<option value="${i}"${i === st.v ? " selected" : ""}>${esc(v)}</option>`).join("");
-  chips("hor", t("hor"), (i) => i === st.hz, (i) => { st.hz = i; });
-  chips("vsys", t("vsys"), (i) => i === st.vs, (i) => { st.vs = i; st.vp = VSYS[i].vp; st.va = VSYS[i].va; valeurs(); });
-  chips("ssp", t("ssp"), (i) => i === st.sp && st.hz > 0, (i) => { st.sp = i; });
-  $("hor").querySelectorAll("button").forEach((b, i) => { b.disabled = st.v === 0 && i > 0; });
-  $("ssp").style.display = st.hz > 0 && st.v > 0 ? "" : "none";
-  $("cnote").textContent = st.v === 0 ? t("cU") : t("cM");
-  $("froid").innerHTML = [24, 25, 26, 27, 28].map((v) => `<option value="${v}"${v === st.froid ? " selected" : ""}>${v} °C</option>`).join("");
-  $("preset").innerHTML = t("presets").map((v, i) => `<option value="${i}"${i === st.pr ? " selected" : ""}>${esc(v)}</option>`).join("");
-  $("sem").innerHTML = t("sem").map((v, i) => `<option value="${i}"${i === sem ? " selected" : ""}>${esc(v)}</option>`).join("");
-  $("exB").innerHTML = t("exB").map((b, i) => `<button type="button" class="btn${i ? " l" : ""}" data-ex="${i}">${esc(b)}</button>`).join("");
-  $("exB").querySelectorAll("button").forEach((b) => { b.onclick = () => exporter(+b.dataset.ex); });
-  $("moisL").innerHTML = t("ml").map((m) => `<span>${m}</span>`).join("");
-  chips("chsys", t("chsys"), (i) => i === st.ch, (i) => { st.ch = i; }, null, () => { dessinerControles(); ecrireLien(); if (res) afficherFacture(); });
-  $("em").innerHTML = t("em").map((v, i) => `<option value="${i}"${i === st.em ? " selected" : ""}>${esc(v)}</option>`).join("");
-  $("nva").innerHTML = t("nuitA").map((v, i) => `<option value="${i}"${i === st.nva ? " selected" : ""}>${esc(v)}</option>`).join("");
-  $("impr").textContent = t("impr");
-  listeRef();
-  grille(); valeurs();
-}
-function grille() {
-  let h = `<span></span>` + Array.from({ length: 24 }, (_, i) => `<span style="text-align:center">${i % 6 === 0 ? i : ""}</span>`).join("");
-  st.pl.forEach((d, j) => {
-    h += `<span>${t("jours")[j]}</span>` + d.map((v, i) => `<button type="button" aria-pressed="${!!v}" aria-label="${t("jours")[j]} ${i} h" data-d="${j}" data-h="${i}"></button>`).join("");
-  });
-  $("grille").innerHTML = h; $("grille").setAttribute("aria-label", t("presence"));
-  $("grille").querySelectorAll("button").forEach((b) => { b.onclick = () => { const d = +b.dataset.d, k = +b.dataset.h; st.pl[d][k] = 1 - st.pl[d][k]; st.pr = 4; $("preset").value = 4; grille(); maj(); }; });
-  $("hsem").textContent = t("hsem")(st.pl.flat().reduce((a, b) => a + b, 0));
-}
-function valeurs() {
-  const L_ = Math.sqrt(st.S * st.R), l = Math.sqrt(st.S / st.R), n = Math.round(st.H / 3);
-  const set = (id, v) => { $(id).value = v; };
-  ["S", "H", "R", "W", "O", "T", "occ", "red", "vp", "va", "eta", "inf"].forEach((k) => set(k, st[k]));
-  $("vS").textContent = `${fmt(st.S)} m²`; $("vH").textContent = `${fmt(st.H)} m · ${t("niv")(n)}`; $("vR").textContent = fmt(st.R, 2);
-  $("vW").textContent = `${fmt(100 * st.W)} %`; $("vO").textContent = `${fmt(st.O)}° · ${t("ori")[Math.round(st.O / 45) % 8]}`;
-  $("vT").textContent = st.T > 0 ? `${fmt(st.T)}°` : t("plat"); $("vocc").textContent = `${fmt(st.occ, 1)} °C`; $("vred").textContent = `${fmt(st.red, 1)} °C`;
-  $("vvp").textContent = fmt(st.vp, 2); $("vva").textContent = fmt(st.va, 2); $("veta").textContent = `${fmt(100 * st.eta)} %`; $("vinf").textContent = fmt(st.inf, 2);
-  $("etaL").style.display = st.vs === 2 ? "" : "none";
-  { const n = t("vN")[st.vs]; $("vnote").textContent = typeof n === "function" ? n(fmt(100 * st.eta)) : n; } $("cs").checked = !!st.cs; $("froid").disabled = !st.cs;
-  $("nv").checked = !!st.nv; $("nva").disabled = !st.nv; $("emL").style.display = st.ch === 2 ? "" : "none";
-  for (const k of ["pg", "pe", "pm"]) if (document.activeElement !== $(k)) $(k).value = st[k];
-  const V = st.S * st.H + L_ * l * l * Math.tan(st.T * Math.PI / 180) / 4;
-  $("tags").innerHTML = [t("tagF")(fmt(L_, 1), fmt(l, 1)), t("tagV")(fmt(V)), st.T > 0 ? t("tagC") : null].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
-}
-function brancher() {
-  for (const k of ["S", "H", "R", "W", "O", "T", "occ", "red", "vp", "va", "eta", "inf"]) $(k).oninput = (e) => { st[k] = +e.target.value; if (k === "red" && st.red > st.occ) st.occ = st.red; if (k === "occ" && st.red > st.occ) st.red = st.occ; valeurs(); maj(); };
-  $("ville").onchange = (e) => { st.v = +e.target.value; if (st.v === 0) st.hz = 0; dessinerControles(); maj(); };
-  $("cs").onchange = (e) => { st.cs = e.target.checked ? 1 : 0; valeurs(); maj(); };
-  $("nv").onchange = (e) => { st.nv = e.target.checked ? 1 : 0; valeurs(); maj(); };
-  $("nva").onchange = (e) => { st.nva = +e.target.value; maj(); };
-  $("em").onchange = (e) => { st.em = +e.target.value; ecrireLien(); if (res) afficherFacture(); };
-  for (const k of ["pg", "pe", "pm"]) $(k).oninput = (e) => { const v = parseFloat(String(e.target.value).replace(",", ".")); if (Number.isFinite(v) && v >= 0) { st[k] = v; ecrireLien(); if (res) afficherFacture(); } };
-  $("impr").onclick = () => { if (res) resume(); window.print(); };
-  $("refSel").onchange = (e) => choisirRef(e.target.value);
-  $("froid").onchange = (e) => { st.froid = +e.target.value; maj(); };
-  $("preset").onchange = (e) => { st.pr = +e.target.value; if (st.pr < 4) st.pl = cl(PRESETS[st.pr]); grille(); maj(); };
-  $("sem").onchange = (e) => { sem = +e.target.value; dessSemaine(); };
-  document.querySelectorAll(".lang button").forEach((b) => { b.onclick = () => { L = b.dataset.l; dessinerControles(); ecrireLien(); if (res) afficher(); }; });
-}
-// ───────── bâtiments de test avec référence TRNSYS (base v1, 810 maisons jamais vues par le réseau) ─────────
-let REF = null;
-const refCas = () => (REF && REF.cas[st.P] || []).find((c) => c[0] === st.ref) || null;
-const memeGeo = (c) => c && c[1] === st.ty && [2, 3, 4, 5, 6, 7].every((j, i) => Math.abs(c[j] - st[["S", "H", "R", "W", "O", "T"][i]]) < 1e-6);
-const parDefaut = () => st.v === 0 && st.occ === 20 && st.red === 16 && !st.cs && st.pr === 0 && st.vs === 0 && st.vp === 0.75 && st.va === 0.25 && Math.abs(st.inf - INF) < 1e-9 && !st.nv;
-function listeRef() {
-  if (!REF) return;
-  $("refBloc").hidden = false;
-  const c = refCas();
-  $("refSel").innerHTML = `<option value="">${esc(t("choisir")(REF.cas[st.P].length))}</option>` + REF.cas[st.P].map((x) =>
-    `<option value="${x[0]}"${c && x[0] === c[0] ? " selected" : ""}>${x[0]} · ${esc(t("typos")[TYPOS.indexOf(x[1])])} · ${fmt(x[2])} m² · ${fmt(x[3])} m · ${x[7] > 0 ? `${fmt(x[7])}°` : t("plat")}</option>`).join("");
-}
-function choisirRef(id) {
-  const c = (REF.cas[st.P] || []).find((x) => x[0] === id);
-  if (!c) { st.ref = ""; maj(); return; }
-  Object.assign(st, { ref: id, ty: c[1], S: c[2], H: c[3], R: c[4], W: c[5], O: c[6], T: c[7] });
-  dessinerControles(); maj();
-}
-function afficherRef() {
-  if (!REF) return;
-  const c = refCas(), el = $("refTxt");
-  if (!c || !memeGeo(c)) { el.textContent = t("testnote"); if (c) { st.ref = ""; listeRef(); ecrireLien(); } return; }
-  if (!parDefaut()) { el.innerHTML = `${esc(t("refko"))} <button type="button" class="btn l" id="refDef" style="margin-top:8px;min-height:36px;padding:6px 14px">${esc(t("refDef"))}</button>`;
-    $("refDef").onclick = () => { Object.assign(st, { v: 0, hz: 0, occ: 20, red: 16, cs: 0, pr: 0, pl: cl(PRESETS[0]), vs: 0, vp: 0.75, va: 0.25, inf: INF, nv: 0 }); dessinerControles(); maj(); }; return; }
-  const A = res.th.surface_plancher, e = 100 * (res.bilan.chaud_kWh / c[8] - 1);
-  el.textContent = t("ref")(fmt(c[8]), fmt(c[8] / A), fmt(res.bilan.chaud_kWh), `${e >= 0 ? "+" : "−"}${fmt(Math.abs(e), 1)}`);
-}
-function maj() { dessinerControlesLeger(); ecrireLien(); clearTimeout(tmr); tmr = setTimeout(calculer, 80); }
-function dessinerControlesLeger() {
-  ["per", "typo", "hor", "ssp", "vsys"].forEach((id) => $(id).querySelectorAll("button").forEach((b, i) => {
-    const on = id === "per" ? PERS[i] === st.P : id === "typo" ? TYPOS[i] === st.ty : id === "hor" ? i === st.hz : id === "vsys" ? i === st.vs : i === st.sp && st.hz > 0;
-    b.setAttribute("aria-pressed", on); }));
-  $("hor").querySelectorAll("button").forEach((b, i) => { b.disabled = st.v === 0 && i > 0; });
-  $("ssp").style.display = st.hz > 0 && st.v > 0 ? "" : "none";
-}
-
-// ───────── météo et calcul ─────────
-function fichier() {
-  if (st.v === 0) return DM + "meteo.txt";
-  const k = st.hz === 0 ? FICH.h : st.sp === 0 ? (st.hz === 1 ? FICH.m50 : FICH.m90) : (st.hz === 1 ? FICH.f50 : FICH.f90);
-  return `${DM}meteo/${VILLES[st.v]}_${k}.txt`;
-}
-function charger(f) {
-  const lire = (g) => fetch(g).then((x) => { if (!x.ok) throw new Error(g + " " + x.status); return x.text(); });
-  const essais = [f, "../" + f, ...(f.includes("meteo/") ? [f.replace("meteo/", "meteo_bis/"), "../" + f.replace("meteo/", "meteo_bis/")] : [])];
-  const suite = (i) => lire(essais[i]).catch((e) => i + 1 < essais.length ? suite(i + 1) : Promise.reject(e));
-  if (!METEO.has(f)) METEO.set(f, suite(0).then((s) => {
-    const z = atob(s.trim()), u = new Uint8Array(z.length); for (let i = 0; i < z.length; i++) u[i] = z.charCodeAt(i);
-    return MoteurV1.preparerMeteo(META, u.buffer, f.endsWith("meteo.txt") ? M.constantes.CLIMAT_UCCLE : null); }));
-  return METEO.get(f);
-}
-function presenceDe(m) {
+const nom = (s) => `S${+s.S}_H${+s.H}_R${+s.R}_W${+s.W}_O${+s.O}`;
+const fmt = (v, d = 0) => v.toLocaleString(L === "fr" ? "fr-BE" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const plKey = (pl) => JSON.stringify(pl);
+const iPreset = () => { const k = plKey(st.pl); const i = PRESETS.findIndex((p) => plKey(p) === k); return i < 0 ? 4 : i; };
+function presenceDe(pl, m) {        // grid (Mon..Sun) -> 0/1 per time step; weather day d (0 = Thursday) -> Monday-based (d + 3) % 7
   const n = m.n, p = new Uint8Array(n);
-  for (let k = 0; k < n; k++) { const tt = m.t[k], d = Math.floor(tt / 24), j = (d + 3) % 7, h = Math.floor(tt - 24 * d); p[k] = st.pl[j][Math.min(h, 23)]; }
+  for (let k = 0; k < n; k++) { const t = m.t[k], d = Math.floor(t / 24), h = Math.floor(t - 24 * d + 1e-9) % 24; p[k] = pl[(d + 3) % 7][h]; }
   return p;
 }
-function scen(m) { return { occ: st.occ, red: st.red, froid: st.cs ? st.froid : null, presence: presenceDe(m), ach_pres: st.vp, ach_abs: st.va, inf: st.inf, eta: st.vs === 2 ? st.eta : 0, t_bypass: 18, nuit: st.nv ? nuitDe(NUIT[st.nva]) : null }; }
-const desc = (P) => ({ P, S: st.S, H: st.H, R: st.R, W: st.W, O: st.O, pente: st.T, typo: st.ty });
+function presence() { const k = plKey(st.pl); if (presCache.k !== k) presCache = { k, p: presenceDe(st.pl, met) }; return presCache.p; }
+const achP = () => INF + (st.mv ? st.vp : 0), achA = () => INF + (st.mv ? st.va : 0);
+const scen = () => ({ occ: st.occ, red: Math.min(st.red, st.occ), froid: st.cs ? st.froid : 99, presence: presence(), ach_pres: achP(), ach_abs: achA() });
+const defaut = () => st.occ === 20 && st.red === 16 && iPreset() === 0 && st.mv === 1 && st.vp === 0.75 && st.va === 0.25 && st.cs === 0;
+const hSem = () => st.pl.reduce((s, j) => s + j.reduce((a, b) => a + b, 0), 0);
+
+function remplirClimat() {
+  $("ville").innerHTML = t("villes").map((v, i) => `<option value="${i}">${v}</option>`).join("");
+  $("scen").innerHTML = st.v === 0 ? `<option value="0">${t("uccle1")}</option>` : t("scens").map((v, i) => `<option value="${i}">${v}</option>`).join("");
+  $("ville").value = st.v; $("scen").value = st.v === 0 ? 0 : st.k;
+  $("cnote").textContent = st.v === 0 ? t("cnoteU") : t("cnoteM");
+}
+function chargerMeteo(f) {
+  if (!METEO.has(f)) METEO.set(f, fetch(f).then((x) => { if (!x.ok) throw new Error(f + " " + x.status); return x.text(); }).then((s) => {
+    const z = atob(s.trim()), u = new Uint8Array(z.length); for (let i = 0; i < z.length; i++) u[i] = z.charCodeAt(i);
+    return Moteur.preparerMeteo(META, u.buffer); }));
+  return METEO.get(f);
+}
+function langue(l) {
+  L = l; document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.l === l));
+  $("per").innerHTML = PERS.map((p, i) => `<button type="button" data-p="${p}" aria-pressed="false"><b>${p}</b>${t("ann")[i]}</button>`).join("");
+  $("H").innerHTML = [3, 6, 9].map((h) => `<button type="button" data-h="${h}" aria-pressed="false"><b>${h} m</b>${t("etage")(h / 3)}</button>`).join("");
+  remplirClimat();
+  $("preset").innerHTML = t("presets").map((p, i) => `<option value="${i}">${p}</option>`).join("");
+  $("pres").innerHTML = `<span></span>` + Array.from({ length: 24 }, (_, h) => `<span class="hh">${h % 6 === 0 ? h : ""}</span>`).join("")
+    + t("jours").map((jn, d) => `<span>${jn}</span>` + Array.from({ length: 24 }, (_, h) => `<button type="button" data-d="${d}" data-h="${h}" aria-label="${jn} ${h}:00–${h + 1}:00" aria-pressed="false"></button>`).join("")).join("");
+  $("pres").title = t("grille");
+  if (res) { syncControles(); afficher(); } else if (met) syncControles();
+}
+function controles() {
+  document.querySelector(".lang").onclick = (e) => { const b = e.target.closest("button"); if (b) { langue(b.dataset.l); lien(); } };
+  $("per").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.P = b.dataset.p; maj(); } };
+  $("H").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.H = +b.dataset.h; maj(); } };
+  for (const k of ["S", "R", "W", "O", "occ", "red", "froid", "vp", "va"]) $(k).oninput = () => { st[k] = +$(k).value; maj(); };
+  $("mv").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.mv = +b.dataset.x; maj(); } };
+  $("cs").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.cs = +b.dataset.x; maj(); } };
+  $("ville").onchange = () => { st.v = +$("ville").value; if (st.v > 0 && !st.k) st.k = 1; remplirClimat(); maj(); };
+  $("scen").onchange = () => { st.k = st.v === 0 ? 0 : +$("scen").value; maj(); };
+  $("preset").onchange = () => { const i = +$("preset").value; if (i < 4) { st.pl = cl(PRESETS[i]); maj(); } };
+  let peint = null;                    // drag painting: value set by the first cell
+  const cell = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest ? el.closest("#pres button") : null; };
+  const poser = (b) => { if (!b || peint === null) return; const d = +b.dataset.d, h = +b.dataset.h; if (st.pl[d][h] !== peint) { st.pl[d][h] = peint; b.classList.toggle("on", !!peint); b.setAttribute("aria-pressed", !!peint); } };
+  $("pres").addEventListener("pointerdown", (e) => { const b = e.target.closest("button"); if (!b) return; e.preventDefault(); peint = st.pl[+b.dataset.d][+b.dataset.h] ? 0 : 1; poser(b); });
+  window.addEventListener("pointermove", (e) => { if (peint !== null) poser(cell(e)); });
+  window.addEventListener("pointerup", () => { if (peint !== null) { peint = null; maj(); } });
+  $("pres").addEventListener("keydown", (e) => { const b = e.target.closest("button"); if (b && (e.key === " " || e.key === "Enter")) { e.preventDefault(); const d = +b.dataset.d, h = +b.dataset.h; st.pl[d][h] = 1 - st.pl[d][h]; maj(); } });
+  $("copLun").onclick = () => { for (let d = 1; d < 5; d++) st.pl[d] = st.pl[0].slice(); maj(); };
+  $("vider").onclick = () => { st.pl = st.pl.map(() => Array(24).fill(0)); maj(); };
+  $("test").onchange = () => { const v = $("test").value; if (!v) return; [st.S, st.H, st.R, st.W, st.O] = v.match(/S([\d.]+)_H([\d.]+)_R([\d.]+)_W([\d.]+)_O([\d.]+)/).slice(1).map(Number); maj(); };
+  $("reset").onclick = () => { st = cl(DEF); $("test").value = ""; maj(); };
+  $("copier").onclick = async () => { try { await navigator.clipboard.writeText($("lien").value); $("copie").textContent = t("copie_ok"); } catch (e) { $("lien").select(); $("copie").textContent = t("copie_ko"); } };
+}
+function syncControles() {
+  remplirClimat();
+  document.querySelectorAll("#per button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === st.P));
+  document.querySelectorAll("#H button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.h === st.H));
+  for (const k of ["S", "R", "W", "O", "occ", "red", "froid", "vp", "va"]) $(k).value = st[k];
+  for (const g of ["mv", "cs"]) $(g).innerHTML = [1, 0].map((x) => `<button type="button" data-x="${x}" aria-pressed="${st[g] === x}">${t(x ? "oui" : "non")}</button>`).join("");
+  $("ventReg").hidden = !st.mv; $("fFroid").hidden = !st.cs;
+  $("ovp").textContent = fmt(st.vp, 2); $("ova").textContent = fmt(st.va, 2);
+  $("ach").textContent = t("achTxt")(fmt(INF, 2), fmt(achP(), 2), fmt(achA(), 2));
+  $("oS").textContent = st.S; $("oH").textContent = st.H; $("oR").textContent = fmt(st.R, 2); $("oW").textContent = fmt(st.W, 2); $("oO").textContent = st.O + "°";
+  $("oocc").textContent = fmt(st.occ, 1); $("ored").textContent = fmt(Math.min(st.red, st.occ), 1); $("ofroid").textContent = fmt(st.froid, 1);
+  if ($("test").value && $("test").value !== nom(st)) $("test").value = "";
+  $("preset").value = iPreset();
+  document.querySelectorAll("#pres button").forEach((b) => { const on = !!st.pl[+b.dataset.d][+b.dataset.h]; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  $("hpres").textContent = t("hsem")(fmt(hSem()));
+}
+// shareable link: #p1-s137-h6-r112-w35-o0-c200-n160-f230-fr (letters, digits and hyphens only)
+const p2 = (v) => String(v).padStart(2, "0");
+const enc = (l) => l.map(([a, b]) => p2(a) + p2(b)).join("x");
+const dec = (s) => { const r = (s || "").split("x").slice(0, 2).map((q) => [Math.min(+q.slice(0, 2) || 0, 24), Math.min(+q.slice(2, 4) || 0, 24)]); while (r.length < 2) r.push([0, 0]); return r; };
+function hashDe() {
+  return `${st.P.toLowerCase()}-s${st.S}-h${st.H}-r${Math.round(st.R * 100)}-w${Math.round(st.W * 100)}-o${st.O}-c${st.occ * 10}-n${st.red * 10}-f${st.froid * 10}-g${st.pl.map((j) => parseInt(j.slice().reverse().join(""), 2).toString(16).padStart(6, "0")).join("")}-v${st.v}-k${st.k}-mv${st.mv}-vp${Math.round(st.vp * 100)}-va${Math.round(st.va * 100)}-cs${st.cs}-${L}`;
+}
+function lireHash() {
+  const h = (location.hash || "").slice(1).toLowerCase(); if (!h) return false;
+  const g = (re, d, f) => { const m = h.match(re); return m ? f(+m[1]) : d; };
+  const lim = (v, a, b) => Math.min(Math.max(v, a), b);
+  st = { P: g(/(?:^|-)p([1-6])(?=-|$)/, DEF.P, (v) => "P" + v), S: g(/-s(\d+)/, DEF.S, (v) => lim(v, 50, 200)), H: g(/-h([369])(?=-|$)/, DEF.H, (v) => v),
+         R: g(/-r(\d+)/, DEF.R, (v) => lim(v / 100, 0.25, 2)), W: g(/-w(\d+)/, DEF.W, (v) => lim(v / 100, 0.1, 0.6)), O: g(/-o(\d+)/, DEF.O, (v) => lim(v, 0, 359)),
+         occ: g(/-c(\d+)/, DEF.occ, (v) => lim(v / 10, 16, 24)), red: g(/-n(\d+)/, DEF.red, (v) => lim(v / 10, 10, 20)), froid: g(/-f(\d+)/, DEF.froid, (v) => lim(v / 10, 22, 30)), pl: cl(DEF.pl) };
+  const wd = h.match(/-wd([\dx]+)/), we = h.match(/-we([\dx]+)/);
+  if (wd || we) { const a = wd ? dec(wd[1]) : [[6, 8], [18, 22]], b = we ? dec(we[1]) : [[9, 24], [0, 0]]; st.pl = semaine(plage(...a), plage(...b)); }   // old links
+  const gg = h.match(/-g([0-9a-f]{42})(?=-|$)/);
+  if (gg) st.pl = Array.from({ length: 7 }, (_, d) => { const v = parseInt(gg[1].slice(6 * d, 6 * d + 6), 16); return Array.from({ length: 24 }, (_, hh) => (v >> hh) & 1); });
+  st.mv = g(/-mv([01])(?=-|$)/, 1, (v) => v); st.cs = g(/-cs([01])(?=-|$)/, 0, (v) => v);
+  st.vp = g(/-vp(\d+)/, 75, (v) => lim(v, 0, 200)) / 100; st.va = g(/-va(\d+)/, 25, (v) => lim(v, 0, 100)) / 100;
+  st.v = g(/-v([0-5])(?=-|$)/, 0, (v) => v); st.k = st.v === 0 ? 0 : g(/-k([0-5])(?=-|$)/, 1, (v) => v);
+  const lg = h.match(/-(en|fr)$/); if (lg) L = lg[1];
+  return true;
+}
+function lien() {
+  const h = hashDe(); $("lien").value = PUBLIC + "#" + h;
+  try { history.replaceState(null, "", "#" + h); } catch (e) { /* sandboxed viewers may refuse */ }
+}
+let tmr = null;
+function maj() { syncControles(); lien(); clearTimeout(tmr); tmr = setTimeout(calculer, 60); }
+let jeton = 0;
 async function calculer() {
-  const j = ++jeton, f = fichier();
+  const j = ++jeton, f = fichierMeteo(st.v, st.k);
   try {
-    if (!METEO.has(f)) $("col").classList.add("wait");
-    const m = await charger(f), r = st.v > 0 && st.hz > 0 ? await charger(`${DM}meteo/${VILLES[st.v]}_${FICH.h}.txt`) : null;
+    if (!METEO.has(f) && res) $("res").style.opacity = 0.45;
+    const m = await chargerMeteo(f);
+    const fr = st.v > 0 && st.k >= 2 ? await chargerMeteo(fichierMeteo(st.v, 1)) : null;
     if (j !== jeton) return;
-    met = m; metRef = r;
-    const sc = scen(met);
-    res = MoteurV1.chaine(M, met, desc(st.P), null, sc);
-    cmp = PERS.map((P) => P === st.P ? res : MoteurV1.chaine(M, met, desc(P), null, sc));
-    m1 = MoteurV1.chaine(M, met, desc(st.P), res.p, { ...sc, occ: sc.occ - 1, red: sc.red - 1 });
-    rf = metRef ? MoteurV1.chaine(M, metRef, desc(st.P), res.p, scen(metRef)) : null;
-    res0 = st.nv ? MoteurV1.chaine(M, met, desc(st.P), res.p, { ...sc, nuit: null }) : null;
-    $("col").classList.remove("wait"); afficher();
-  } catch (e) { $("col").classList.remove("wait"); $("hero").innerHTML = `<p>${esc(t("erreur") + e.message)}</p>`; }
+    met = m; metRef = fr; presCache = { k: "", p: null };
+    $("res").style.opacity = 1; calculer0();
+  } catch (e) { $("res").style.opacity = 1; $("res").innerHTML = `<p class="load">${esc(t("erreur") + e.message)}</p>`; }
+}
+function calculer0() {
+  const sc = scen(), x = [st.S, st.H, st.R, st.W, st.O];
+  res = Moteur.chaine(M, met, st.P, ...x, null, sc);
+  cmp = PERS.map((P) => P === st.P ? res : Moteur.chaine(M, met, P, ...x, null, sc));
+  m1 = Moteur.chaine(M, met, st.P, ...x, res.p, { ...sc, occ: sc.occ - 1, red: sc.red - 1 });
+  rf = metRef ? Moteur.chaine(M, metRef, st.P, ...x, res.p, { ...sc, presence: presenceDe(st.pl, metRef) }) : null;
+  afficher();
 }
 
-// ───────── affichage ─────────
-function surchauffe(r = res) { let h = 0; for (let k = 0; k < met.n; k++) if (r.sim.T[k] > 299.15) h += met.ts; return h; }
 function afficher() {
-  const b = res.bilan, A = res.th.surface_plancher, ms = res.ms_reseau + res.ms_simulation;
-  const dRef = rf ? 100 * (b.chaud_kWh / rf.bilan.chaud_kWh - 1) : null;
-  $("hero").innerHTML = `
-    <div><div class="k">${t("kChaud")}</div><div class="big">${fmt(b.chaud_kWh)} <small>kWh</small></div><div class="sub">${t("parM2")(fmt(b.chaud_kWh / A))}</div></div>
-    <div class="minis">
-      ${st.cs ? `<div class="mini"><span>${t("froid")}</span><b style="color:#F5A08C">${fmt(b.froid_kWh)} kWh</b><small>${res0 ? t("sansNuit")(`${fmt(res0.bilan.froid_kWh)} kWh`) : `${fmt(b.froid_kWh / A, 1)} kWh/m²`}</small></div>`
-        : `<div class="mini"><span>${t("surch")}</span><b style="color:#F5A08C">${t("surchV")(fmt(surchauffe()))}</b><small>${res0 ? t("sansNuit")(t("surchV")(fmt(surchauffe(res0)))) : t("surchS")}</small></div>`}
-      <div class="mini"><span>${t("pointe")}</span><b style="color:#F7CB6B">${fmt(b.pointe_chaud_1h_kW, 1)} kW</b><small>${t("pointeS")}</small></div>
-    </div>
-    ${dRef !== null ? `<p style="color:#E4F3F0;font-size:14px">${t("vsref")(`${dRef >= 0 ? "+" : "−"}${fmt(Math.abs(dRef))} %`)}</p>` : ""}
-    <p>${t("calc")(fmt(ms))}</p>`;
-  const mx = Math.max(...b.mensuel_chaud.map((v, i) => v + b.mensuel_froid[i]), 1);
-  $("bars").innerHTML = b.mensuel_chaud.map((v, i) => `<div title="${t("ml")[i]} : ${fmt(v)} / ${fmt(b.mensuel_froid[i])} kWh">
-    <i style="height:${100 * b.mensuel_froid[i] / mx}%;background:var(--coral)"></i><i style="height:${100 * v / mx}%;background:var(--teal)"></i></div>`).join("");
-  const mc = Math.max(...cmp.map((r) => r.bilan.chaud_kWh));
-  $("ep").innerHTML = cmp.map((r, i) => `<span${PERS[i] === st.P ? ' style="font-weight:700;color:var(--teal-d)"' : ""}>${t("pers")[i]}</span>
-    <div class="b${PERS[i] === st.P ? " on" : ""}" style="width:${100 * r.bilan.chaud_kWh / mc}%"></div><em>${fmt(r.bilan.chaud_kWh / A)} kWh/m²</em>`).join("");
-  const g = b.chaud_kWh - m1.bilan.chaud_kWh;
-  $("tip").textContent = t("tip")(fmt(100 * g / b.chaud_kWh, 1), fmt(g));
-  const dl = res.th, sol = res.sol;
-  $("tab").innerHTML = `<thead><tr>${t("th").map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>
-    ${res.p.map((v, i) => `<tr><td><b>${PNOM[i]}</b></td><td>${t("desc")[i]}</td><td>${fmt(v * PSC[i], PSC[i] > 1 ? 3 : 1)}</td><td>${PUNIT[i]}</td><td>± ${fmt(res.dispersion[i], 1)} %</td></tr>`).join("")}
-    <tr><td><b>R_win</b></td><td>${t("rwin")(fmt(M.periodes[st.P].U_w, 1))}</td><td>${fmt(dl.R_fen * 1e3, 3)}</td><td>K/kW</td><td>–</td></tr>
-    <tr><td><b>T_sol</b></td><td>${t("solT")(fmt(sol.U_ISO, 2), fmt(sol.Hpe_sur_Hg * sol.T_ampl, 1))}</td><td>${fmt(sol.T_moy, 1)}</td><td>°C</td><td>–</td></tr></tbody>`;
-  dessSemaine(); afficherPertes(); afficherFacture(); resume(); afficherRef();
+  const sh = surchauffe();
+  const b = res.bilan, A = res.th.surface_plancher, ref = st.v === 0 ? (REF[st.P] || {})[nom(st)] : null;
+  const pc = (x, r) => r > 0 ? `${x >= r ? "+" : "−"}${fmt(Math.abs(100 * (x - r) / r), 0)} % (${fmt(r / A, 1)} → ${fmt(x / A, 1)} kWh/m²)` : "–";
+  const ecart = (x, r) => `${x >= r ? "+" : ""}${fmt(100 * (x - r) / r, 1)} %`;
+  const gain = b.chaud_kWh - m1.bilan.chaud_kWh, ann = t("ann")[PERS.indexOf(st.P)];
+  $("res").innerHTML = `
+  <div class="figs">
+    <div class="fg h"><span>${t("chaud")}</span><div class="big">${fmt(b.chaud_kWh / A)} <small>kWh/m²</small></div><small>${fmt(b.chaud_kWh)} kWh · ${t("pointe")} ${fmt(b.pointe_chaud_1h_kW, 1)} kW</small></div>
+    ${st.cs ? `<div class="fg c"><span>${t("froidA")}</span><div class="big">${fmt(b.froid_kWh / A, 1)} <small>kWh/m²</small></div><small>${fmt(b.froid_kWh)} kWh · ${t("pointe")} ${fmt(b.pointe_froid_1h_kW, 1)} kW</small></div>`
+      : `<div class="fg c"><span>${t("surch")} · ${t("sansFroid")}</span><div class="big">${fmt(sh.h)} <small>h &gt; 26 °C</small></div><small>${t("surchTxt")(fmt(sh.hp), fmt(b.Tmax, 1))}</small></div>`}
+    <div class="fg"><span>${t("surf")}</span><div class="big">${fmt(A)} <small>m²</small></div><small>${fmt(st.S * st.H)} m³ · ${fmt(res.th.A_fen)} m² ${t("fen")}</small></div>
+    <div class="fg"><span>${t("temps")}</span><div class="big">${fmt(res.ms_reseau + res.ms_simulation)} <small>ms</small></div><small>${t("reseau")(fmt(res.ms_reseau, 1))}</small></div>
+  </div>
+  ${rf ? `<p class="ref">${t("vsref")(pc(b.chaud_kWh, rf.bilan.chaud_kWh), pc(b.froid_kWh, rf.bilan.froid_kWh))}</p>` : ""}
+  <p class="ref">${t("indic")}</p>
+  <p class="ref h">${t("moins1")(fmt(100 * gain / b.chaud_kWh, 1), fmt(gain))}</p>
+  ${ref ? `<p class="ref">${defaut() ? t("ref")(st.P, fmt(ref[2] / A), ecart(b.chaud_kWh, ref[2])) : t("refko")}</p>` : ""}
+  <div class="two" style="margin-top:20px">
+    <section><h2>${t("t6")}</h2><p class="sub">${t("s6")}</p><div class="fig" id="fper"></div></section>
+    <section><h2>${t("tm")}</h2><p class="sub">${t("sm")}</p><div class="fig" id="fmois"></div></section>
+  </div>
+  <section style="margin-bottom:26px"><div class="weekbar"><h2 style="margin:0 12px 0 0">${t("ts")}</h2>
+    <select id="sem" aria-label="${t("ts")}">${t("sem").map((k, i) => `<option value="${i}"${i === sem ? " selected" : ""}>${k}</option>`).join("")}</select>
+    <span class="legend">${t("leg").map((k, i) => `<span style="color:${["var(--ink)", "var(--mute)", "var(--heat)", "var(--cool)"][i]}"><i></i>${k}</span>`).join("")}</span></div>
+    <div class="fig tall" id="fsem"></div></section>
+  <section><h2>${t("tp")(esc(st.P), esc(ann))}</h2><p class="sub">${t("sp")}</p>
+    <div class="scroll"><table><thead><tr>${t("th").map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>
+    ${res.p.map((v, i) => `<tr><td><b>${PNOM[i]}</b></td><td style="text-align:left">${t("desc")[i]}</td><td>${fmt(v * PSC[i], PSC[i] > 1 ? 3 : 1)}</td><td>${PUNIT[i]}</td><td>± ${fmt(res.dispersion[i], 1)} %</td></tr>`).join("")}
+    <tr><td><b>R_win</b></td><td style="text-align:left">${t("rwin")(fmt(M.periodes[st.P].U_w, 1))}</td><td>${fmt(res.th.R_fen * 1e3, 3)}</td><td>K/kW</td><td>–</td></tr>
+    </tbody></table></div></section>
+  <section style="margin-top:22px"><h2>${t("exT")}</h2><p class="sub">${t("exS")}</p>
+    <div class="export">${t("exB").map((b, i) => `<button class="btn" type="button" data-ex="${i}">${b}</button>`).join("")}</div></section>`;
+  document.querySelectorAll("[data-ex]").forEach((b) => { b.onclick = () => exporter(+b.dataset.ex); });
+  $("sem").onchange = (e) => { sem = +e.target.value; dessSem(); };
+  dessPer(); dessMois(); dessSem();
 }
 
-// ───────── où part la chaleur : bilan des nœuds du 5R3C sur la saison de chauffe ─────────
-function moisDe(tt) { const MH = [0, 744, 1416, 2160, 2880, 3624, 4344, 5088, 5832, 6552, 7296, 8016, 8760], d = tt % 8760; let mo = 0; while (mo < 11 && d >= MH[mo + 1]) mo++; return mo; }
-function bilanPertes() {
-  const s = res.sim, u = res.u, m = res.m, th = res.th, p = res.p, K = M.constantes, ts = met.ts, U = M.periodes[st.P].U;
-  const g2 = 1 / p[1], g4 = 1 / p[3], gf = 1 / m.R_fen, f = m.fen, sv = m.a_verre + m.f_m + m.f_pl;
-  const wM = U.U_mur * (th.A_env_opaque - th.A_toit), wT = U.U_toit * th.A_toit, fm = wM / (wM + wT);
-  const o = [0, 0, 0, 0, 0], a = [0, 0, 0];
-  for (let k = 0; k < met.n; k++) {
-    if (!SAISON.includes(moisDe(met.t[k]))) continue;
-    const Ti = s.T[k], Tm = s.Tm[k], Tf = s.Tf[k], Te = u[0][k], op = g2 * (Tm - Te);
-    o[0] += fm * op; o[1] += (1 - fm) * op;
-    o[2] += f ? f.ae * (Ti - Te) + f.me * (Tm - Te) + f.pe * (Tf - Te) : gf * (Ti - Te);
-    o[3] += g4 * (Tf - u[1][k]); o[4] += K.RHO_C_AIR * m.V * s.ACH[k] * (Ti - Te);
-    a[0] += s.Q[k]; a[1] += sv * u[3][k]; a[2] += g2 * m.Rse * u[2][k] + u[5][k];
-  }
-  return { o: o.map((v) => v * ts / 1000), a: a.map((v) => v * ts / 1000) };
-}
-function afficherPertes() {
-  const { o, a } = bilanPertes(), tot = o.reduce((x, y) => x + y, 0), ordre = [0, 1, 2, 3, 4].sort((i, j) => o[j] - o[i]);
-  const mx = Math.max(...o);
-  $("pertes").innerHTML = ordre.map((i) => `<span>${t("postes")[i]}</span><div class="b" style="width:${Math.max(0, 100 * o[i] / mx)}%;${i === ordre[0] ? "" : "opacity:.55"}"></div><em>${fmt(100 * o[i] / tot)} % · ${fmt(o[i])} kWh</em>`).join("");
-  const sol = Math.max(a[1] + a[2], 0), at = a[0] + sol;
-  $("ouComp").textContent = `${t("ouPrem")(t("postes")[ordre[0]].toLowerCase(), fmt(100 * o[ordre[0]] / tot))} ${t("ouComp")(fmt(100 * a[0] / at), fmt(100 * sol / at))}`;
-  const parts = [a[0], Math.max(a[1], 0), Math.max(a[2], 0)], ps = parts.reduce((x, y) => x + y, 0), col = ["#2F8F83", "#F2B33D", "#F7D58E"];
-  $("app").innerHTML = parts.map((v, i) => `<i style="width:${100 * v / ps}%;background:${col[i]}"></i>`).join("");
-  $("appL").innerHTML = t("appL").map((x, i) => parts[i] > 0.005 * ps ? `<span><i style="background:${col[i]}"></i>${x}</span>` : "").join("");
-  $("ouNote").textContent = t("ouNote");
-}
-
-// ───────── facture, pompe à chaleur et puissance ─────────
-function horaire() {
-  const k1 = Math.round(1 / met.ts), q = [], te = [];
-  for (let k = 0; k + k1 <= met.n && q.length < 8760; k += k1) {
-    let a = 0, b = 0; for (let j = k; j < k + k1; j++) { a += Math.max(res.sim.Q[j], 0); b += met.col.T_ext[j]; }
-    q.push(a / k1 / 1000); te.push(b / k1);
-  }
-  return { q, te };
-}
-function dimension(q) {
-  const tot = q.reduce((x, y) => x + y, 0); if (tot <= 0) return { pc: 0, part: 100, h: 0 };
-  let pc = 0.5; for (; pc < 100; pc += 0.5) { let c = 0; for (const v of q) c += Math.min(v, pc); if (c >= 0.98 * tot) break; }
-  let c = 0, h = 0; for (const v of q) { c += Math.min(v, pc); if (v > pc + 1e-9) h++; }
-  return { pc, part: 100 * c / tot, h };
-}
-function facture() {
-  const { q, te } = horaire(), Q = q.reduce((x, y) => x + y, 0), dim = dimension(q);
-  let el = 0, app = 0;
-  for (let i = 0; i < q.length; i++) {
-    if (q[i] <= 0) continue;
-    const loi = Math.min(Math.max((18 - te[i]) / 26, 0), 1.3), Tw = Math.max(25, 20 + (TW[st.em] - 20) * loi);
-    const cop = Math.min(Math.max(0.5 * (Tw + 5 + 273.15) / ((Tw + 5) - (te[i] - 5)), 1.5), 6) * (te[i] > -5 && te[i] < 5 ? 0.9 : 1);   // −10 % de dégivrage entre −5 et 5 °C
-    const qp = Math.min(q[i], dim.pc); el += qp / cop + (q[i] - qp); app += q[i] - qp;
-  }
-  const rows = [
-    { u: Q / SYS.rg, unit: "kWh", eur: Q / SYS.rg * st.pg, co2: Q / SYS.rg * SYS.co2g / 1000 },
-    { u: Q / (SYS.rm * SYS.kWhL), unit: t("uL"), eur: Q / (SYS.rm * SYS.kWhL) * st.pm, co2: Q / (SYS.rm * SYS.kWhL) * SYS.co2m / 1000 },
-    { u: el, unit: "kWh", eur: el * st.pe, co2: el * SYS.co2e / 1000, scop: el > 0 ? Q / el : 0, app: Q > 0 ? 100 * app / Q : 0 },
-    { u: Q, unit: "kWh", eur: Q * st.pe, co2: Q * SYS.co2e / 1000 }];
-  return { rows, Q, q, dim };
-}
-let FACT = null;
-function afficherFacture() {
-  const F = FACT = facture(), r = F.rows[st.ch];
-  $("cout").innerHTML = `${fmt(Math.round(r.eur / 10) * 10)} <small>${t("parAn")} · ${t("co2")(fmt(r.co2, 1))}</small>`;
-  $("achat").textContent = st.ch === 2 ? t("achat")[2](fmt(r.u), fmt(r.scop, 1), fmt(r.app, 1)) : t("achat")[st.ch](fmt(r.u));
-  $("cmpSys").innerHTML = `<thead><tr>${t("cmpTh").map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${F.rows.map((x, i) =>
-    `<tr${i === st.ch ? ' style="font-weight:700;color:var(--teal-d)"' : ""}><td>${t("chcourt")[i]}</td><td>${fmt(x.u)} ${x.unit}</td><td>${fmt(Math.round(x.eur / 10) * 10)} €</td><td>${fmt(x.co2, 1)} ${t("uT")}</td></tr>`).join("")}</tbody>`;
-  dessCourbe(F);
-  resume();
-}
-function dessCourbe(F) {
-  const q = F.q.slice().sort((x, y) => y - x), n = q.length, pk = q[0] || 1, pc = F.dim.pc;
-  const W = 600, H = 250, gx = 44, gy = 44, x = (i) => gx + (W - gx - 12) * i / (n - 1), y = (v) => H - gy - (H - gy - 12) * v / pk;
-  const pas = Math.max(1, Math.ceil(n / 600)), pts = []; for (let i = 0; i < n; i += pas) pts.push(`L${x(i).toFixed(1)},${y(q[i]).toFixed(1)}`);
-  const ty = pk > 12 ? 5 : pk > 6 ? 2 : 1; let ax = "";
-  for (let v = 0; v <= pk; v += ty) ax += `<line x1="${gx}" x2="${W - 12}" y1="${y(v)}" y2="${y(v)}" stroke="#EDE5D8"/><text x="${gx - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5B6B6F">${v}</text>`;
-  for (let h = 0; h <= 8000; h += 2000) ax += `<text x="${x(Math.min(h, n - 1))}" y="${H - gy + 16}" text-anchor="middle" font-size="11" fill="#5B6B6F">${fmt(h)}</text>`;
-  const hc = q.findIndex((v) => v <= pc);
-  $("courbe").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("puisT"))}">${ax}
-    <path d="M${x(0)},${y(0)} L${x(0)},${y(q[0]).toFixed(1)} ${pts.join(" ")} L${x(n - 1)},${y(0)} Z" fill="#2F8F83" opacity=".18"/>
-    <path d="M${x(0)},${y(q[0]).toFixed(1)} ${pts.join(" ")}" fill="none" stroke="#2F8F83" stroke-width="2"/>
-    <line x1="${gx}" x2="${W - 12}" y1="${y(pc)}" y2="${y(pc)}" stroke="#E8735A" stroke-width="1.6" stroke-dasharray="5 4"/>
-    <text x="${W - 14}" y="${y(pc) - 6}" text-anchor="end" font-size="12" font-weight="700" fill="#B84A33">${fmt(pc, 1)} kW · ${esc(t("puisLeg"))}</text>
-    <text x="${gx - 6}" y="10" text-anchor="end" font-size="11" fill="#5B6B6F">${t("puisAx")[1]}</text><text x="${(gx + W - 12) / 2}" y="${H - 4}" text-anchor="middle" font-size="11" fill="#5B6B6F">${t("puisAx")[0]}</text></svg>`;
-  $("puisTxt").textContent = t("puisTxt")(fmt(pc, 1), fmt(F.dim.part), fmt(pk, 1), fmt(Math.max(hc, 0)));
-}
-function resume() {
-  if (!res) return;
-  const n = Math.round(st.H / 3), f = FACT ? FACT.rows[st.ch] : null;
-  const lieu = `${t("villes")[st.v]}, ${t("horP")[st.hz]}${st.hz ? ` (${t("ssp")[st.sp]})` : ""}`;
-  $("pTxt").textContent = t("pTxt")({ ty: t("typos")[TYPOS.indexOf(st.ty)], per: t("pers")[PERS.indexOf(st.P)], S: fmt(st.S), H: `${fmt(st.H)} m (${t("niv")(n)})`,
-    toit: st.T > 0 ? t("toitP")(fmt(st.T)) : t("toitPl"), ori: t("ori")[Math.round(st.O / 45) % 8], W: fmt(100 * st.W), lieu, vent: t("vsys")[st.vs].toLowerCase(),
-    occ: fmt(st.occ, 1), red: fmt(st.red, 1), chauf: f ? `${t("chsys")[st.ch]}${L === "fr" ? " :" : ":"} ${fmt(Math.round(f.eur / 10) * 10)} ${t("parAn")}` : "",
-    date: new Date().toLocaleDateString(LOC[L]) });
-}
-function dessSemaine() {
-  const j0 = [14, 95, 196, 278][sem], k0 = Math.round(j0 * 24 / met.ts), k1 = k0 + Math.round(7 * 24 / met.ts), s = res.sim;
-  const W = 900, H = 260, pad = 34;
-  const T = [], Te = [], Q = [];
-  for (let k = k0; k < k1; k += 2) { T.push(s.T[k] - 273.15); Te.push(met.col.T_ext[k]); Q.push(s.Q[k] / 1000); }
-  const tmin = Math.floor(Math.min(...T, ...Te) - 1), tmax = Math.ceil(Math.max(...T, ...Te) + 1), qmax = Math.max(1, ...Q.map(Math.abs));
-  const x = (i) => pad + (W - 2 * pad) * i / (T.length - 1), y = (v) => H - pad - (H - 2 * pad) * (v - tmin) / (tmax - tmin), yq = (v) => H - pad - (H - 2 * pad) * 0.45 * v / qmax;
-  const ligne = (a, f, c, w) => `<path d="${a.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${f(v).toFixed(1)}`).join("")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
-  const qc = Q.map((v) => Math.max(v, 0)), qf = Q.map((v) => Math.max(-v, 0));
-  const aire = (a, c) => `<path d="M${x(0)},${yq(0)} ${a.map((v, i) => `L${x(i).toFixed(1)},${yq(v).toFixed(1)}`).join(" ")} L${x(a.length - 1)},${yq(0)} Z" fill="${c}" opacity=".35"/>`;
-  let ax = ""; for (let v = tmin; v <= tmax; v += Math.max(1, Math.round((tmax - tmin) / 5))) ax += `<text x="${pad - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5B6B6F">${v}</text><line x1="${pad}" x2="${W - pad}" y1="${y(v)}" y2="${y(v)}" stroke="#EDE5D8"/>`;
-  for (let d = 0; d <= 7; d++) ax += `<line x1="${x(d * (T.length - 1) / 7)}" x2="${x(d * (T.length - 1) / 7)}" y1="${pad}" y2="${H - pad}" stroke="#F2ECE1"/>`;
-  $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("semaineT"))}">${ax}${aire(qc, "#2F8F83")}${aire(qf, "#E8735A")}${ligne(Te, y, "#9AA6A8", 1.6)}${ligne(T, y, "#1F2A2E", 2.2)}<text x="${W - pad}" y="${yq(qmax) - 6}" text-anchor="end" font-size="11" fill="#2F8F83">${fmt(qmax, 1)} kW</text><line x1="${W - pad - 40}" x2="${W - pad}" y1="${yq(qmax)}" y2="${yq(qmax)}" stroke="#2F8F83" stroke-dasharray="3 3"/></svg>`;
-  $("legSem").innerHTML = t("leg").map((k, i) => `<span><i style="background:${["#1F2A2E", "#9AA6A8", "#2F8F83", "#E8735A"][i]}"></i>${k}</span>`).join("");
-}
-
-// ───────── export ─────────
+// ───────── export (CSV) ─────────
 function telecharger(nom, txt) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + txt], { type: "text/csv;charset=utf-8" }));
   a.download = nom; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
-function csv(lignes) {
-  const fr = L !== "en", sep = fr ? ";" : ",";
-  const c = (v) => typeof v === "number" ? (Number.isFinite(v) ? (fr ? String(+v.toPrecision(7)).replace(".", ",") : String(+v.toPrecision(7))) : "") : `"${String(v).replace(/"/g, '""')}"`;
-  return lignes.map((r) => r.map(c).join(sep)).join("\r\n");
+function versCSV(lignes) {
+  const fr = L === "fr", sep = fr ? ";" : ",";
+  const cel = (v) => typeof v === "number" ? (Number.isFinite(v) ? (fr ? String(+v.toPrecision(7)).replace(".", ",") : String(+v.toPrecision(7))) : "") : `"${String(v).replace(/"/g, '""')}"`;
+  return lignes.map((r) => r.map(cel).join(sep)).join("\r\n");
 }
+function base() { return `5R3C_${st.P}_${nom(st)}_${VILLES[st.v]}${st.v ? "_" + SCENS[st.k] : ""}`; }
 function exporter(i) {
-  if (!res) return;
-  const nom = `5R3C_v1_${st.P}_${st.ty}_S${st.S}_H${st.H}_R${st.R}_W${st.W}_O${st.O}_T${st.T}_${VILLES[st.v]}${st.v && st.hz ? "_" + t("hor")[st.hz] + (st.sp ? "_SSP585" : "_SSP245") : ""}`;
-  const b = res.bilan, s = res.sim;
+  const n = met.n, c = met.col, u = res.u, sim = res.sim, pr = presence(), A = res.th.surface_plancher, X = Moteur.IX;
+  const K = (v) => v - 273.15, b = res.bilan;
   if (i === 0) {
-    telecharger(nom + "_resultats.csv", csv([["modele", "5R3C v1.0"], ["periode", st.P], ["typologie", st.ty], ["S_m2", st.S], ["H_m", st.H], ["R", st.R], ["W", st.W], ["O_deg", st.O], ["pente_deg", st.T],
-      ["climat", fichier()], ["consigne_presence_C", st.occ], ["consigne_reduite_C", st.red], ["refroidissement_C", st.cs ? st.froid : "non"],
-      ...res.p.map((v, j) => [PNOM[j], v]), ["R_fen_KW", res.th.R_fen], ["U_ISO_sol", res.sol.U_ISO],
-      ["chauffage_kWh", b.chaud_kWh], ["refroidissement_kWh", b.froid_kWh], ["pointe_chauffage_kW", b.pointe_chaud_1h_kW], ["surface_plancher_m2", res.th.surface_plancher]]));
-  } else if (i === 1) {
-    const L2 = [["heure", "T_ext_C", "T_int_C", "T_masse_C", "T_dalle_C", "T_sol_C", "Q_chauffage_W", "Q_refroidissement_W"]], k1 = Math.round(1 / met.ts);
-    for (let k = 0; k + k1 <= met.n; k += k1) {
-      let a = [0, 0, 0, 0, 0, 0, 0]; for (let j = k; j < k + k1; j++) { a[0] += met.col.T_ext[j]; a[1] += s.T[j] - 273.15; a[2] += s.Tm[j] - 273.15; a[3] += s.Tf[j] - 273.15; a[4] += res.u[1][j] - 273.15; a[5] += Math.max(s.Q[j], 0); a[6] += Math.max(-s.Q[j], 0); }
-      L2.push([met.t[k], ...a.map((v) => v / k1)]);
-    }
-    telecharger(nom + "_horaire.csv", csv(L2));
-  } else {
-    telecharger(nom + "_mensuel.csv", csv([["mois", "chauffage_kWh", "refroidissement_kWh"], ...t("ml").map((m, j) => [m, b.mensuel_chaud[j], b.mensuel_froid[j]])]));
+    const ann = t("ann")[PERS.indexOf(st.P)], clim = st.v === 0 ? t("villes")[0] : `${t("villes")[st.v]} – ${t("scens")[st.k]}`;
+    const L0 = [["key", "value", "unit"], ["tool", "5R3C Building Explorer", ""], ["link", $("lien").value, ""], ["date", new Date().toLocaleString(), ""],
+      ["construction_period", `${st.P} (${ann})`, ""], ["S_floor_footprint", st.S, "m2"], ["H_height", st.H, "m"], ["storeys", st.H / 3, "-"], ["R_aspect_ratio", st.R, "-"],
+      ["W_window_to_wall", st.W, "-"], ["O_orientation", st.O, "deg"], ["floor_area_total", A, "m2"], ["volume", st.S * st.H, "m3"], ["window_area", res.th.A_fen, "m2"],
+      ["climate", clim, ""], ["setpoint_heating_occupied", st.occ, "degC"], ["setpoint_heating_absent", Math.min(st.red, st.occ), "degC"], ["setpoint_cooling", st.cs ? st.froid : "none", "degC"],
+      ["ventilation_system", st.mv ? "yes" : "no", ""], ["ventilation_occupied", st.mv ? st.vp : 0, "1/h"], ["ventilation_absent", st.mv ? st.va : 0, "1/h"],
+      ["infiltration", INF, "1/h"], ["air_change_total_occupied", achP(), "1/h"], ["air_change_total_absent", achA(), "1/h"],
+      ["cooling_system", st.cs ? "yes" : "no", ""], ["hours_above_26C", surchauffe().h, "h"], ["internal_gains", 0, "W"], ["presence_hours_per_week", hSem(), "h"],
+      ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, j) => [`presence_${d}_hours_0-23`, st.pl[j].join(""), "1 = at home"])];
+    PNOM.forEach((p, j) => L0.push([p, res.p[j], j < 4 ? "K/W" : "Wh/K"], [p + "_spread_5_networks", res.dispersion[j], "%"]));
+    L0.push(["R_win", res.th.R_fen, "K/W"], ["U_w", M.periodes[st.P].U_w, "W/m2K"],
+      ["heating_annual", b.chaud_kWh, "kWh"], ["heating_annual_per_m2", b.chaud_kWh / A, "kWh/m2"], ["cooling_annual", b.froid_kWh, "kWh"],
+      ["cooling_annual_per_m2", b.froid_kWh / A, "kWh/m2"], ["heating_peak_1h", b.pointe_chaud_1h_kW, "kW"], ["cooling_peak_1h", b.pointe_froid_1h_kW, "kW"],
+      ["T_in_min", b.Tmin, "degC"], ["T_in_max", b.Tmax, "degC"]);
+    return telecharger(base() + "_parameters.csv", versCSV(L0));
   }
+  if (i === 3) {
+    const L3 = [["month", "heating_kWh", "cooling_kWh", "heating_kWh_per_m2", "cooling_kWh_per_m2"]];
+    for (let m = 0; m < 12; m++) L3.push([m + 1, b.mensuel_chaud[m], b.mensuel_froid[m], b.mensuel_chaud[m] / A, b.mensuel_froid[m] / A]);
+    L3.push(["year", b.chaud_kWh, b.froid_kWh, b.chaud_kWh / A, b.froid_kWh / A]);
+    return telecharger(base() + "_monthly.csv", versCSV(L3));
+  }
+  const tete = ["time_h", "day", "hour", "presence", "T_ext_degC", "T_sky_degC", "I_horizontal_W_m2", "DNI_W_m2", "air_change_1_h", "setpoint_heating_degC",
+    "setpoint_cooling_degC", "Q_solar_transmitted_W", "Q_opaque_source_W", "Q_conv_windows_sky_W", "internal_gains_W", "T_in_degC", "T_mass_degC", "T_slab_degC",
+    "heating_W", "cooling_W"];
+  const ligne = (k) => [met.t[k], Math.floor(met.t[k] / 24) + 1, met.t[k] % 24, pr[k], c.T_ext[k], c.T_sky[k], c.I_h[k], c.DNI[k], sim.ACH[k], sim.SH[k], st.cs ? sim.SC[k] : NaN,
+    u[X.Q_sol][k], u[X.Q_op][k], u[X.Q_conv][k], 0, K(sim.T[k]), K(sim.Tm[k]), K(sim.Tf[k]), Math.max(sim.Q[k], 0), Math.max(-sim.Q[k], 0)];
+  const out = [tete];
+  if (i === 1) { for (let k = 0; k < n - 1; k++) out.push(ligne(k)); return telecharger(base() + "_15min.csv", versCSV(out)); }
+  const nh = Math.round(1 / met.ts);
+  for (let k0 = 0; k0 + nh <= n - 1; k0 += nh) {
+    const acc = new Array(tete.length).fill(0);
+    for (let k = k0; k < k0 + nh; k++) ligne(k).forEach((v, j) => { acc[j] += v; });
+    const r = acc.map((v) => v / nh); r[0] = met.t[k0]; r[1] = Math.floor(met.t[k0] / 24) + 1; r[2] = met.t[k0] % 24;
+    out.push(r);
+  }
+  out[0] = tete.map((h) => h.replace(/_W$/, "_W_hourly_mean").replace("time_h", "hour_start_h"));
+  telecharger(base() + "_hourly.csv", versCSV(out));
+}
+function surchauffe() {   // hours with T_in above 26 °C (all, and at home)
+  const T = res.sim.T, pr = presence(), ts = met.ts; let h = 0, hp = 0;
+  for (let k = 0; k < met.n - 1; k++) if (T[k] - 273.15 > 26) { h += ts; if (pr[k]) hp += ts; }
+  return { h, hp };
+}
+function svgIn(id, f) {
+  const s = $(id); if (!s) return;
+  const draw = () => { const W = s.clientWidth, H = s.clientHeight; if (W > 0) s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${f(W, H)}</svg>`; };
+  if (s._ro) s._ro.disconnect(); s._ro = new ResizeObserver(draw); s._ro.observe(s); draw();
+}
+function dessPer() {
+  svgIn("fper", (W, H) => {
+    const A = res.th.surface_plancher, rows = cmp.map((r, i) => ({ P: PERS[i], a: t("ann")[i], h: r.bilan.chaud_kWh / A, c: r.bilan.froid_kWh / A }));
+    const Lm = W < 420 ? 34 : 136, R = W < 420 ? 34 : 78, rh = (H - 10) / rows.length, mx = Math.max(...rows.map((r) => r.h + r.c)) * 1.2;
+    const x = (v) => Lm + v / mx * (W - Lm - R);
+    return rows.map((r, i) => {
+      const y = 5 + i * rh, bh = Math.min(26, rh * 0.62), sel = r.P === st.P;
+      const hc = sel ? "var(--heat)" : "var(--soft)", cc = sel ? "var(--cool)" : "color-mix(in srgb,var(--cool) 30%,var(--bg))";
+      return `<text x="0" y="${y + rh / 2 + 5}" style="font-weight:${sel ? 700 : 400}">${r.P}${W < 420 ? "" : " · " + r.a}</text>
+        <rect x="${Lm}" y="${y + (rh - bh) / 2}" width="${x(r.h) - Lm}" height="${bh}" fill="${hc}"/>
+        <rect x="${x(r.h)}" y="${y + (rh - bh) / 2}" width="${x(r.h + r.c) - x(r.h)}" height="${bh}" fill="${cc}"/>
+        <text x="${x(r.h + r.c) + 6}" y="${y + rh / 2 + 5}">${fmt(r.h)}${W < 420 ? "" : " + " + fmt(r.c, 1)}</text>`;
+    }).join("");
+  });
+}
+function dessMois() {
+  svgIn("fmois", (W, H) => {
+    const b = res.bilan, Lm = 52, B = 22, T = 8, mh = Math.max(...b.mensuel_chaud) * 1.08 || 1, mf = Math.max(...b.mensuel_froid) * 1.08 || 1;
+    const tot = mh + mf, y0 = T + (H - T - B) * mh / tot, sc = (H - T - B) / tot, bw = (W - Lm) / 12;
+    let s = `<line x1="${Lm}" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--ink)"/>`;
+    const tick = (v) => { const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m > 5 ? 5 : m > 2 ? 2 : 1) * p; };
+    const th = tick(mh / 1.6);
+    for (let v = th; v < mh; v += th) s += `<line x1="${Lm}" x2="${W}" y1="${y0 - v * sc}" y2="${y0 - v * sc}" stroke="var(--line)"/><text x="${Lm - 6}" y="${y0 - v * sc + 4}" text-anchor="end">${fmt(v)}</text>`;
+    b.mensuel_chaud.forEach((v, i) => {
+      const x = Lm + i * bw + bw * 0.15, w = bw * 0.7;
+      s += `<rect x="${x}" y="${y0 - v * sc}" width="${w}" height="${v * sc}" fill="var(--heat)"/><rect x="${x}" y="${y0}" width="${w}" height="${b.mensuel_froid[i] * sc}" fill="var(--cool)"/>
+        <text x="${x + w / 2}" y="${H - 4}" text-anchor="middle">${t("mois")[i]}</text>`;
+    });
+    return s;
+  });
+}
+function dessSem() {
+  svgIn("fsem", (W, H) => {
+    const j0 = SEM[sem], k0 = Math.round(j0 * 24 / met.ts), k1 = Math.min(k0 + Math.round(14 * 24 / met.ts), met.n);
+    const T = res.sim.T, Q = res.sim.Q, Te = met.col.T_ext;
+    let tmin = 1e9, tmax = -1e9, qmax = 0.5, qmin = 0;
+    for (let k = k0; k < k1; k++) { tmin = Math.min(tmin, T[k] - 273.15, Te[k]); tmax = Math.max(tmax, T[k] - 273.15, Te[k]); qmax = Math.max(qmax, Q[k] / 1000); qmin = Math.min(qmin, Q[k] / 1000); }
+    tmin = Math.floor(tmin / 5) * 5; tmax = Math.ceil(tmax / 5) * 5;
+    const Lm = 40, R = 62, Hs = H * 0.56, gap = 22, Hq = H - Hs - gap - 22;
+    const x = (k) => Lm + (k - k0) / (k1 - k0) * (W - Lm - R), yT = (v) => 8 + (tmax - v) / (tmax - tmin) * (Hs - 8);
+    const qr = qmax - qmin, yQ = (v) => Hs + gap + (qmax - v) / qr * Hq;
+    const pl = (f) => { let d = ""; for (let k = k0; k < k1; k++) d += (k === k0 ? "M" : "L") + x(k).toFixed(1) + " " + f(k).toFixed(1); return d; };
+    let s = "";
+    for (let v = tmin; v <= tmax; v += 5) s += `<line x1="${Lm}" x2="${W - R}" y1="${yT(v)}" y2="${yT(v)}" stroke="var(--line)"/><text x="${Lm - 6}" y="${yT(v) + 4}" text-anchor="end">${v}</text>`;
+    s += `<path d="${pl((k) => yT(Te[k]))}" fill="none" stroke="var(--mute)" stroke-width="1"/><path d="${pl((k) => yT(T[k] - 273.15))}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+    s += `<line x1="${Lm}" x2="${W - R}" y1="${yQ(0)}" y2="${yQ(0)}" stroke="var(--ink)"/>`;
+    s += `<path d="${pl((k) => yQ(Math.max(Q[k], 0) / 1000))}L${x(k1 - 1)} ${yQ(0)}L${Lm} ${yQ(0)}Z" fill="var(--heat)" opacity=".85"/>`;
+    if (qmin < 0) s += `<path d="${pl((k) => yQ(Math.min(Q[k], 0) / 1000))}L${x(k1 - 1)} ${yQ(0)}L${Lm} ${yQ(0)}Z" fill="var(--cool)" opacity=".85"/>`;
+    s += `<text x="${W - R + 6}" y="${yQ(qmax) + 10}">${fmt(qmax, 1)} kW</text>`;
+    if (qmin < 0) s += `<text x="${W - R + 6}" y="${yQ(qmin)}">${fmt(qmin, 1)}</text>`;
+    const step = W < 520 ? 2 : 1;
+    for (let d = 0; d <= 14; d += step) { const k = k0 + d * 96; if (k < k1 + 1) s += `<text x="${x(Math.min(k, k1 - 1))}" y="${H - 4}" text-anchor="middle">${j0 + d}</text>`; }
+    if (W >= 520) s += `<text x="${Lm}" y="${H - 4}" text-anchor="end" dx="-16">${t("jour")}</text>`;
+    return s;
+  });
 }
 
-// ───────── démarrage ─────────
-lireLien(); brancher(); dessinerControles();
-$("hero").innerHTML = `<p>${esc(t("charge"))}</p>`;
-fetch("reference_v1.json").then((x) => x.ok ? x.json() : null).then((r) => { REF = r; listeRef(); if (res) afficherRef(); }).catch(() => {});
-fetch("modele_web_v1.json").then((x) => x.json()).then((m) => { M = m; calculer(); })
-  .catch((e) => { $("hero").innerHTML = `<p>${esc(t("erreur") + e.message)}</p>`; });
+async function demarrer() {
+  const aHash = lireHash();
+  if (!aHash && /^fr/i.test(navigator.language || "")) L = "fr";
+  langue(L);
+  try {
+    const [m, r] = await Promise.all([fetch("modele_web.json").then((x) => x.json()), fetch("reference.json").then((x) => x.json())]);
+    M = m; met = await chargerMeteo(fichierMeteo(st.v, st.k));
+    for (const P in r) { REF[P] = {}; for (const row of r[P]) REF[P][row[0]] = row; }
+    const tests = r.P1.filter((x) => x[1] === "test").map((x) => x[0]).sort((a, c) => parseFloat(a.slice(1)) - parseFloat(c.slice(1)));
+    $("test").insertAdjacentHTML("beforeend", tests.map((v) => `<option value="${esc(v)}">${esc(v.replace(/_/g, " "))}</option>`).join(""));
+    controles(); maj();
+  } catch (e) { const l = $("load"); if (l) l.textContent = t("erreur") + e.message; }
+}
+window.addEventListener("hashchange", () => { if (location.hash.slice(1) !== hashDe() && lireHash()) { langue(L); maj(); } });
+demarrer();
 }
 </script>
 </body>
