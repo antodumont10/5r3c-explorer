@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Combien chauffe ma maison ? · modèle 5R3C v1.0</title>
+<title>Combien chauffe ma maison ? · modèle 5R3C v1.1</title>
 <meta name="claude:search" content="Outil en ligne qui estime le besoin annuel de chauffage et de refroidissement d'une maison belge. On choisit la période de construction, les voisins (4, 3 ou 2 façades), les dimensions, la pente du toit, le climat et ses habitudes ; un modèle thermique 5R3C calcule une année dans le navigateur. Résultats en grand, graphique mois par mois, comparaison entre époques, palette crème, vert-bleu, jaune et corail.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -245,7 +245,7 @@ footer a{color:#fff}footer a:hover{color:var(--sun)}footer .cred{flex-basis:100%
   <p class="cred" data-t="credits"></p>
 </div></footer>
 
-<script src="moteur_v1.js?v=1"></script>
+<script src="moteur_v1.js?v=11"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
@@ -294,7 +294,7 @@ const TX = {
   test: "Bâtiment de test avec référence TRNSYS", choisir: (n) => `Choisir un des ${n} bâtiments de test de cette période…`, testnote: "Maisons de la base v1 jamais vues par le réseau. Le site recharge leur géométrie et compare au résultat TRNSYS.", refko: "Référence TRNSYS masquée : elle a été calculée à Uccle avec les réglages par défaut (20 / 16 °C, présence matin et soir, ventilation naturelle, sans climatisation ni ouverture de nuit).", refDef: "Remettre les réglages par défaut", ref: (h, m, r, e) => `TRNSYS : ${h} kWh (${m} kWh/m²). Ce site : ${r} kWh, soit ${e} %.`,
   kChaud: "Chauffage sur une année", parM2: (x) => `soit ${x} kWh par m² de plancher`, froid: "Refroidissement", pointe: "Puissance de pointe",
   surch: "Surchauffe", surchV: (h) => `${h} h`, surchS: "au-dessus de 26 °C, sans climatisation", pointeS: "moyenne sur 1 h",
-  calc: (ms) => `Calculé en ${ms} ms dans votre navigateur. Écart typique avec une simulation détaillée TRNSYS : moins de 1 % sur le chauffage, environ 10 % sur le refroidissement (sous-estimé).`,
+  calc: (ms) => `Calculé en ${ms} ms dans votre navigateur. Écart typique avec une simulation détaillée TRNSYS : moins de 1 % sur le chauffage, environ 8 % sur le refroidissement (sous-estimé).`,
   vsref: (h) => `Par rapport à aujourd'hui (2006–2020, même lieu, même modèle climatique) : chauffage ${h}.`,
   mois: "Mois par mois", lChaud: "Chauffage", lFroid: "Refroidissement", ml: ["jan", "fév", "mar", "avr", "mai", "juin", "juil", "août", "sep", "oct", "nov", "déc"],
   epoques: "La même maison, construite à une autre époque",
@@ -304,17 +304,17 @@ const TX = {
   tip: (p, k) => `Un degré de moins sur les deux consignes : environ ${p} % de chauffage en moins (${k} kWh par an).`,
   semaineT: "Une semaine en détail", sem: ["Mi-janvier", "Début avril", "Mi-juillet", "Début octobre"],
   leg: ["Intérieur [°C]", "Extérieur [°C]", "Chauffage [kW]", "Refroidissement [kW]"],
-  params: "Les 7 paramètres du modèle", paramsS: "Prédits par le réseau de neurones v1.0 à partir de la description (± : écart entre les 5 réseaux de l'ensemble).",
+  params: "Les 7 paramètres du modèle", paramsS: "Prédits par le réseau de neurones v1.1 à partir de la description (± : écart entre les 5 réseaux de l'ensemble).",
   th: ["", "Rôle", "Valeur", "Unité", "±"],
   desc: ["Air intérieur ↔ masse des murs", "Masse des murs ↔ extérieur", "Air intérieur ↔ dalle", "Dalle ↔ sol (EN ISO 13370)", "Air et mobilier", "Murs, cloisons, planchers (et demi-murs mitoyens)", "Dalle sur sol"],
   rwin: (u) => `Fenêtres (U_w = ${u} W/m²K)`, solT: (u, a) => `Sol : U ISO 13370 = ${u} W/m²K, T_sol(t) d'amplitude ${a} K`,
   exS: "CSV avec séparateur point-virgule et virgule décimale (Excel en français).", exB: ["Paramètres et résultats", "Série horaire", "Bilan mensuel"],
   m1: "Le modèle 5R3C représente la maison par trois températures : l'air intérieur, la masse des murs et la dalle sur sol, reliées par sept résistances et capacités thermiques. Les fenêtres, le soleil, le ciel, la ventilation et le sol (EN ISO 13370, température du sol qui varie au fil de l'année) y sont décrits comme dans une simulation détaillée.",
-  m2: "Les sept paramètres ont été identifiés sur 5400 simulations TRNSYS de maisons belges (6 périodes TABULA, 4, 3 et 2 façades, toits plats et en pente de 0 à 60° avec combles chauffés). Un seul réseau de neurones les prédit à partir de la description : erreur médiane 0,5 à 1,2 % selon le paramètre, et 0,6 % sur le chauffage annuel des maisons de test.",
-  m3: "La ventilation est une entrée du modèle, pas un paramètre identifié : le système choisi fixe le débit d'air, l'infiltration s'y ajoute, et le double flux est représenté par un rendement de récupération sur le débit de ventilation. Limites : maisons rectangulaires d'une seule zone, sans gains internes ; les murs mitoyens supposent un voisin à la même température ; le refroidissement est sous-estimé d'environ 10 %. Modèle 5R3C v1.0, thèse d'Antoine Dumont, UMONS.",
+  m2: "Les sept paramètres ont été identifiés sur 5400 simulations TRNSYS de maisons belges (6 périodes TABULA, 4, 3 et 2 façades, toits plats et en pente de 0 à 60° avec combles chauffés). Un seul réseau de neurones les prédit à partir de la description : erreur médiane 0,8 à 1,1 % selon le paramètre, et 0,45 % sur le chauffage annuel des maisons de test.",
+  m3: "La ventilation est une entrée du modèle, pas un paramètre identifié : le système choisi fixe le débit d'air, l'infiltration s'y ajoute, et le double flux est représenté par un rendement de récupération sur le débit de ventilation. Limites : maisons rectangulaires d'une seule zone, sans gains internes ; les murs mitoyens supposent un voisin à la même température ; le refroidissement est sous-estimé d'environ 8 %. Modèle 5R3C v1.1, thèse d'Antoine Dumont, UMONS.",
   contactT: "Contact", contact: "Questions, données ou collaboration :",
   equipe: "Antoine Dumont, Véronique Feldheim, Paul Lybaert. Service de Thermique et Combustion, Faculté Polytechnique, Université de Mons, Belgique.",
-  credits: "Climats : modèle MAR, ULiège (CC BY 4.0) · Modèle 5R3C v1.0",
+  credits: "Climats : modèle MAR, ULiège (CC BY 4.0) · Modèle 5R3C v1.1",
   financement: "Cette recherche est financée par le projet ILES_UMONS_technologies énergétiques et outils du portefeuille ILES (Integrated Local Energy Systems) FEDER-FTJ (« Une Wallonie orientée vers la transition juste »), cofinancé par l'Union européenne et la Wallonie.",
 
   ouT: "Où part la chaleur", ouS: "Pertes d'octobre à avril, calculées par le modèle à chaque quart d'heure.",
@@ -324,7 +324,7 @@ const TX = {
   ouPrem: (x, p) => `Premier poste : ${x}, ${p} % des pertes.`,
   ouNote: "Le modèle regroupe murs et toit dans une seule résistance (R2). Ils sont séparés ici au prorata de leur U × surface pour cette période. Air renouvelé : ventilation et infiltration, après récupération de chaleur pour le double flux.",
   nuitL: "Ouvrir les fenêtres la nuit en été", nuitA: ["entrouvertes (+1 h⁻¹)", "ouvertes (+2 h⁻¹)", "en grand, courant d'air (+4 h⁻¹)"],
-  nuitN: "De mai à septembre, entre 22 h et 7 h, quand il fait plus de 22 °C dedans et plus frais dehors. Effet calculé par le modèle, non vérifié contre TRNSYS. Le modèle sous-estime la chaleur d'été d'environ 10 %.",
+  nuitN: "De mai à septembre, entre 22 h et 7 h, quand il fait plus de 22 °C dedans et plus frais dehors. Effet calculé par le modèle, non vérifié contre TRNSYS. Le modèle sous-estime le refroidissement d'environ 8 %.",
   sansNuit: (x) => `${x} sans ouvrir la nuit`,
   factT: "Votre facture de chauffage", chsys: ["Chaudière gaz à condensation", "Chaudière mazout", "Pompe à chaleur air-eau", "Chauffage électrique direct"],
   chcourt: ["Gaz", "Mazout", "Pompe à chaleur", "Électrique direct"],
@@ -339,7 +339,7 @@ const TX = {
   puisTxt: (pc, f, pk, h) => `Une pompe à chaleur de ${pc} kW couvre ${f} % du besoin. La pointe de ${pk} kW vient des relances du matin les jours froids : on dépasse ${pc} kW pendant ${h} h par an seulement. Un appoint, ou une relance plus tôt, fait le reste.`,
   puisAx: ["heures dans l'année", "kW"], puisLeg: "puissance conseillée",
   impr: "Imprimer ou enregistrer en PDF", pTitre: "Résumé",
-  pTxt: (o) => `Maison ${o.ty}, construite ${o.per}. ${o.S} m² au sol, ${o.H}, ${o.toit}. Façade avant orientée ${o.ori}, ${o.W} % de vitrage. ${o.lieu}. Ventilation ${o.vent}. Chauffage à ${o.occ} °C quand on est là, ${o.red} °C sinon. ${o.chauf}. Calculé le ${o.date} avec le modèle 5R3C v1.0 (UMONS).`,
+  pTxt: (o) => `Maison ${o.ty}, construite ${o.per}. ${o.S} m² au sol, ${o.H}, ${o.toit}. Façade avant orientée ${o.ori}, ${o.W} % de vitrage. ${o.lieu}. Ventilation ${o.vent}. Chauffage à ${o.occ} °C quand on est là, ${o.red} °C sinon. ${o.chauf}. Calculé le ${o.date} avec le modèle 5R3C v1.1 (UMONS).`,
   toitP: (p) => `toit en pente de ${p}°`, toitPl: "toit plat", horP: ["climat d'aujourd'hui", "climat de 2050", "climat de 2090"],
   charge: "Chargement de la météo…", erreur: "Erreur : " },
  en: { titre: "How much does my house need to heat?", soustitre: "The demand of a Belgian house, built from 1900 to today, in today's climate or that of 2100",
@@ -363,7 +363,7 @@ const TX = {
   test: "Test building with a TRNSYS reference", choisir: (n) => `Choose one of the ${n} test buildings of this period…`, testnote: "Houses of the v1 database never seen by the network. The page loads their geometry and compares with the TRNSYS result.", refko: "TRNSYS reference hidden: it was computed in Uccle with the default settings (20 / 16 °C, morning and evening presence, natural ventilation, no cooling or night opening).", refDef: "Back to the default settings", ref: (h, m, r, e) => `TRNSYS: ${h} kWh (${m} kWh/m²). This page: ${r} kWh, or ${e} %.`,
   kChaud: "Heating over one year", parM2: (x) => `or ${x} kWh per m² of floor`, froid: "Cooling", pointe: "Peak power",
   surch: "Overheating", surchV: (h) => `${h} h`, surchS: "above 26 °C, without cooling", pointeS: "1-hour mean",
-  calc: (ms) => `Computed in ${ms} ms in your browser. Typical gap with a detailed TRNSYS simulation: below 1 % for heating, about 10 % for cooling (underestimated).`,
+  calc: (ms) => `Computed in ${ms} ms in your browser. Typical gap with a detailed TRNSYS simulation: below 1 % for heating, about 8 % for cooling (underestimated).`,
   vsref: (h) => `Compared with today (2006–2020, same place, same climate model): heating ${h}.`,
   mois: "Month by month", lChaud: "Heating", lFroid: "Cooling", ml: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   epoques: "The same house, built at another time",
@@ -373,17 +373,17 @@ const TX = {
   tip: (p, k) => `One degree less on both set-points: about ${p} % less heating (${k} kWh per year).`,
   semaineT: "One week in detail", sem: ["Mid-January", "Early April", "Mid-July", "Early October"],
   leg: ["Indoor [°C]", "Outdoor [°C]", "Heating [kW]", "Cooling [kW]"],
-  params: "The 7 parameters of the model", paramsS: "Predicted by the v1.0 neural network from the description (±: spread of the 5 networks of the ensemble).",
+  params: "The 7 parameters of the model", paramsS: "Predicted by the v1.1 neural network from the description (±: spread of the 5 networks of the ensemble).",
   th: ["", "Role", "Value", "Unit", "±"],
   desc: ["Indoor air ↔ wall mass", "Wall mass ↔ outside", "Indoor air ↔ slab", "Slab ↔ ground (EN ISO 13370)", "Air and furniture", "Walls, partitions, floors (and half party walls)", "Ground slab"],
   rwin: (u) => `Windows (U_w = ${u} W/m²K)`, solT: (u, a) => `Ground: ISO 13370 U = ${u} W/m²K, T_ground(t) amplitude ${a} K`,
   exS: "CSV with comma separator and decimal point.", exB: ["Parameters and results", "Hourly series", "Monthly balance"],
   m1: "The 5R3C model describes the house with three temperatures: indoor air, wall mass and ground slab, linked by seven thermal resistances and capacitances. Windows, sun, sky, ventilation and ground (EN ISO 13370, with a ground temperature that varies over the year) are described as in a detailed simulation.",
-  m2: "The seven parameters were identified on 5400 TRNSYS simulations of Belgian houses (6 TABULA periods, detached, semi-detached and terraced, flat and pitched roofs from 0 to 60° with heated attics). One neural network predicts them from the description: median error 0.5 to 1.2 % depending on the parameter, and 0.6 % on the annual heating of the test houses.",
-  m3: "Ventilation is a model input, not an identified parameter: the chosen system sets the airflow, and the balanced system is a heat recovery efficiency applied to that airflow. Limits: rectangular single-zone houses without internal gains; party walls assume a neighbour at the same temperature; cooling is underestimated by about 10 %. 5R3C model v1.0, PhD thesis of Antoine Dumont, UMONS.",
+  m2: "The seven parameters were identified on 5400 TRNSYS simulations of Belgian houses (6 TABULA periods, detached, semi-detached and terraced, flat and pitched roofs from 0 to 60° with heated attics). One neural network predicts them from the description: median error 0.8 to 1.1 % depending on the parameter, and 0.45 % on the annual heating of the test houses.",
+  m3: "Ventilation is a model input, not an identified parameter: the chosen system sets the airflow, and the balanced system is a heat recovery efficiency applied to that airflow. Limits: rectangular single-zone houses without internal gains; party walls assume a neighbour at the same temperature; cooling is underestimated by about 8 %. 5R3C model v1.1, PhD thesis of Antoine Dumont, UMONS.",
   contactT: "Contact", contact: "Questions, data or collaboration:",
   equipe: "Antoine Dumont, Véronique Feldheim, Paul Lybaert. Thermal Engineering and Combustion Unit, Faculty of Engineering, University of Mons, Belgium.",
-  credits: "Climates: MAR model, ULiège (CC BY 4.0) · 5R3C model v1.0",
+  credits: "Climates: MAR model, ULiège (CC BY 4.0) · 5R3C model v1.1",
   financement: "This research is funded by the project ILES_UMONS_technologies énergétiques et outils, part of the ILES (Integrated Local Energy Systems) FEDER-FTJ portfolio (“Une Wallonie orientée vers la transition juste”), co-funded by the European Union and Wallonia.",
 
   ouT: "Where the heat goes", ouS: "Losses from October to April, computed by the model every quarter of an hour.",
@@ -393,7 +393,7 @@ const TX = {
   ouPrem: (x, p) => `Largest item: ${x}, ${p} % of the losses.`,
   ouNote: "The model lumps walls and roof into one resistance (R2). They are split here by their U × area for this period. Fresh air: ventilation and infiltration, after heat recovery for the balanced system.",
   nuitL: "Open the windows at night in summer", nuitA: ["ajar (+1 h⁻¹)", "open (+2 h⁻¹)", "wide open, cross-draught (+4 h⁻¹)"],
-  nuitN: "May to September, between 10 pm and 7 am, when it is above 22 °C inside and cooler outside. Effect computed by the model, not checked against TRNSYS. The model underestimates summer heat by about 10 %.",
+  nuitN: "May to September, between 10 pm and 7 am, when it is above 22 °C inside and cooler outside. Effect computed by the model, not checked against TRNSYS. The model underestimates cooling by about 8 %.",
   sansNuit: (x) => `${x} without night opening`,
   factT: "Your heating bill", chsys: ["Condensing gas boiler", "Oil boiler", "Air-to-water heat pump", "Direct electric heating"],
   chcourt: ["Gas", "Oil", "Heat pump", "Direct electric"],
@@ -408,7 +408,7 @@ const TX = {
   puisTxt: (pc, f, pk, h) => `A ${pc} kW heat pump covers ${f} % of the demand. The ${pk} kW peak comes from morning reheats on cold days: ${pc} kW is exceeded only ${h} h per year. A back-up, or an earlier reheat, does the rest.`,
   puisAx: ["hours in the year", "kW"], puisLeg: "advised power",
   impr: "Print or save as PDF", pTitre: "Summary",
-  pTxt: (o) => `${cap(o.ty)} house, built ${o.per}. ${o.S} m² footprint, ${o.H}, ${o.toit}. Front facing ${o.ori}, ${o.W} % glazing. ${o.lieu}. ${cap(o.vent)} ventilation. Heating at ${o.occ} °C when at home, ${o.red} °C otherwise. ${o.chauf}. Computed on ${o.date} with the 5R3C model v1.0 (UMONS).`,
+  pTxt: (o) => `${cap(o.ty)} house, built ${o.per}. ${o.S} m² footprint, ${o.H}, ${o.toit}. Front facing ${o.ori}, ${o.W} % glazing. ${o.lieu}. ${cap(o.vent)} ventilation. Heating at ${o.occ} °C when at home, ${o.red} °C otherwise. ${o.chauf}. Computed on ${o.date} with the 5R3C model v1.1 (UMONS).`,
   toitP: (p) => `${p}° pitched roof`, toitPl: "flat roof", horP: ["today's climate", "2050 climate", "2090 climate"],
   charge: "Loading the weather…", erreur: "Error: " },
  nl: { titre: "Hoeveel verwarmt mijn huis?", soustitre: "De warmtevraag van een Belgisch huis, gebouwd van 1900 tot vandaag, in het klimaat van vandaag of van 2100",
@@ -432,7 +432,7 @@ const TX = {
   test: "Testgebouw met TRNSYS-referentie", choisir: (n) => `Kies een van de ${n} testgebouwen van deze periode…`, testnote: "Huizen uit de v1-databank die het netwerk nooit gezien heeft. De pagina laadt hun geometrie en vergelijkt met het TRNSYS-resultaat.", refko: "TRNSYS-referentie verborgen: ze werd berekend in Ukkel met de standaardinstellingen (20 / 16 °C, aanwezig 's ochtends en 's avonds, natuurlijke ventilatie, zonder koeling of nachtelijke opening).", refDef: "Terug naar de standaardinstellingen", ref: (h, m, r, e) => `TRNSYS: ${h} kWh (${m} kWh/m²). Deze pagina: ${r} kWh, of ${e} %.`,
   kChaud: "Verwarming over een jaar", parM2: (x) => `of ${x} kWh per m² vloer`, froid: "Koeling", pointe: "Piekvermogen",
   surch: "Oververhitting", surchV: (h) => `${h} u`, surchS: "boven 26 °C, zonder koeling", pointeS: "gemiddelde over 1 u",
-  calc: (ms) => `Berekend in ${ms} ms in uw browser. Typisch verschil met een gedetailleerde TRNSYS-simulatie: minder dan 1 % op de verwarming, ongeveer 10 % op de koeling (onderschat).`,
+  calc: (ms) => `Berekend in ${ms} ms in uw browser. Typisch verschil met een gedetailleerde TRNSYS-simulatie: minder dan 1 % op de verwarming, ongeveer 8 % op de koeling (onderschat).`,
   vsref: (h) => `Ten opzichte van vandaag (2006–2020, zelfde plaats, zelfde klimaatmodel): verwarming ${h}.`,
   mois: "Maand per maand", lChaud: "Verwarming", lFroid: "Koeling", ml: ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"],
   epoques: "Hetzelfde huis, gebouwd in een andere periode",
@@ -442,17 +442,17 @@ const TX = {
   tip: (p, k) => `Eén graad lager op beide instellingen: ongeveer ${p} % minder verwarming (${k} kWh per jaar).`,
   semaineT: "Eén week in detail", sem: ["Half januari", "Begin april", "Half juli", "Begin oktober"],
   leg: ["Binnen [°C]", "Buiten [°C]", "Verwarming [kW]", "Koeling [kW]"],
-  params: "De 7 parameters van het model", paramsS: "Voorspeld door het neurale netwerk v1.0 op basis van de beschrijving (±: spreiding tussen de 5 netwerken van het ensemble).",
+  params: "De 7 parameters van het model", paramsS: "Voorspeld door het neurale netwerk v1.1 op basis van de beschrijving (±: spreiding tussen de 5 netwerken van het ensemble).",
   th: ["", "Rol", "Waarde", "Eenheid", "±"],
   desc: ["Binnenlucht ↔ massa van de muren", "Massa van de muren ↔ buiten", "Binnenlucht ↔ vloerplaat", "Vloerplaat ↔ grond (EN ISO 13370)", "Lucht en meubilair", "Muren, binnenwanden, vloeren (en halve gemene muren)", "Vloerplaat op volle grond"],
   rwin: (u) => `Ramen (U_w = ${u} W/m²K)`, solT: (u, a) => `Grond: U ISO 13370 = ${u} W/m²K, T_grond(t) met amplitude ${a} K`,
   exS: "CSV met puntkomma als scheidingsteken en decimale komma.", exB: ["Parameters en resultaten", "Uurreeks", "Maandbalans"],
   m1: "Het 5R3C-model beschrijft het huis met drie temperaturen: de binnenlucht, de massa van de muren en de vloerplaat, verbonden door zeven thermische weerstanden en capaciteiten. Ramen, zon, hemel, ventilatie en grond (EN ISO 13370, met een grondtemperatuur die over het jaar varieert) worden beschreven zoals in een gedetailleerde simulatie.",
-  m2: "De zeven parameters zijn geïdentificeerd op 5400 TRNSYS-simulaties van Belgische huizen (6 TABULA-periodes, open, halfopen en gesloten bebouwing, platte en hellende daken van 0 tot 60° met verwarmde zolder). Eén neuraal netwerk voorspelt ze op basis van de beschrijving: mediane fout 0,5 tot 1,2 % naargelang de parameter, en 0,6 % op de jaarlijkse verwarming van de testhuizen.",
-  m3: "Ventilatie is een invoer van het model, geen geïdentificeerde parameter: het gekozen systeem bepaalt het luchtdebiet, en balansventilatie wordt voorgesteld door een terugwinningsrendement op dat debiet. Beperkingen: rechthoekige huizen met één zone, zonder interne warmtewinsten; gemene muren veronderstellen een buur op dezelfde temperatuur; de koeling wordt met ongeveer 10 % onderschat. 5R3C-model v1.0, doctoraat van Antoine Dumont, UMONS.",
+  m2: "De zeven parameters zijn geïdentificeerd op 5400 TRNSYS-simulaties van Belgische huizen (6 TABULA-periodes, open, halfopen en gesloten bebouwing, platte en hellende daken van 0 tot 60° met verwarmde zolder). Eén neuraal netwerk voorspelt ze op basis van de beschrijving: mediane fout 0,8 tot 1,1 % naargelang de parameter, en 0,45 % op de jaarlijkse verwarming van de testhuizen.",
+  m3: "Ventilatie is een invoer van het model, geen geïdentificeerde parameter: het gekozen systeem bepaalt het luchtdebiet, en balansventilatie wordt voorgesteld door een terugwinningsrendement op dat debiet. Beperkingen: rechthoekige huizen met één zone, zonder interne warmtewinsten; gemene muren veronderstellen een buur op dezelfde temperatuur; de koeling wordt met ongeveer 8 % onderschat. 5R3C-model v1.1, doctoraat van Antoine Dumont, UMONS.",
   contactT: "Contact", contact: "Vragen, gegevens of samenwerking:",
   equipe: "Antoine Dumont, Véronique Feldheim, Paul Lybaert. Dienst Thermodynamica en Verbranding, Polytechnische Faculteit, Universiteit van Bergen (UMONS), België.",
-  credits: "Klimaten: model MAR, ULiège (CC BY 4.0) · 5R3C-model v1.0",
+  credits: "Klimaten: model MAR, ULiège (CC BY 4.0) · 5R3C-model v1.1",
   financement: "Dit onderzoek wordt gefinancierd door het project ILES_UMONS_technologies énergétiques et outils van de portefeuille ILES (Integrated Local Energy Systems) EFRO-FRO („Une Wallonie orientée vers la transition juste”), medegefinancierd door de Europese Unie en Wallonië.",
   ouT: "Waar gaat de warmte naartoe", ouS: "Verliezen van oktober tot april, door het model elk kwartier berekend.",
   postes: ["Muren", "Dak", "Ramen", "Grond", "Verse lucht"],
@@ -461,7 +461,7 @@ const TX = {
   ouPrem: (x, p) => `Grootste post: ${x}, ${p} % van de verliezen.`,
   ouNote: "Het model groepeert muren en dak in één weerstand (R2). Ze worden hier verdeeld volgens hun U × oppervlakte voor deze periode. Verse lucht: ventilatie en infiltratie, na warmteterugwinning bij balansventilatie.",
   nuitL: "'s Nachts de ramen openen in de zomer", nuitA: ["op een kier (+1 h⁻¹)", "open (+2 h⁻¹)", "wijd open, dwarsventilatie (+4 h⁻¹)"],
-  nuitN: "Van mei tot september, tussen 22 u en 7 u, als het binnen warmer is dan 22 °C en buiten koeler. Effect berekend door het model, niet getoetst aan TRNSYS. Het model onderschat de zomerwarmte met ongeveer 10 %.",
+  nuitN: "Van mei tot september, tussen 22 u en 7 u, als het binnen warmer is dan 22 °C en buiten koeler. Effect berekend door het model, niet getoetst aan TRNSYS. Het model onderschat de koeling met ongeveer 8 %.",
   sansNuit: (x) => `${x} zonder de ramen 's nachts te openen`,
   factT: "Uw verwarmingsfactuur", chsys: ["Condenserende gasketel", "Stookolieketel", "Lucht-waterwarmtepomp", "Directe elektrische verwarming"],
   chcourt: ["Gas", "Stookolie", "Warmtepomp", "Direct elektrisch"],
@@ -476,7 +476,7 @@ const TX = {
   puisTxt: (pc, f, pk, h) => `Een warmtepomp van ${pc} kW dekt ${f} % van de vraag. De piek van ${pk} kW komt van het opwarmen 's ochtends op koude dagen: ${pc} kW wordt slechts ${h} u per jaar overschreden. Een bijverwarming, of vroeger opwarmen, doet de rest.`,
   puisAx: ["uren in het jaar", "kW"], puisLeg: "aanbevolen vermogen",
   impr: "Afdrukken of opslaan als pdf", pTitre: "Samenvatting",
-  pTxt: (o) => `Huis in ${o.ty}, gebouwd ${o.per}. ${o.S} m² grondoppervlakte, ${o.H}, ${o.toit}. Voorgevel naar het ${o.ori}, ${o.W} % beglazing. ${o.lieu}. Ventilatie: ${o.vent}. Verwarming op ${o.occ} °C als er iemand thuis is, anders ${o.red} °C. ${o.chauf}. Berekend op ${o.date} met het 5R3C-model v1.0 (UMONS).`,
+  pTxt: (o) => `Huis in ${o.ty}, gebouwd ${o.per}. ${o.S} m² grondoppervlakte, ${o.H}, ${o.toit}. Voorgevel naar het ${o.ori}, ${o.W} % beglazing. ${o.lieu}. Ventilatie: ${o.vent}. Verwarming op ${o.occ} °C als er iemand thuis is, anders ${o.red} °C. ${o.chauf}. Berekend op ${o.date} met het 5R3C-model v1.1 (UMONS).`,
   toitP: (p) => `hellend dak van ${p}°`, toitPl: "plat dak", horP: ["klimaat van vandaag", "klimaat van 2050", "klimaat van 2090"],
   charge: "Weergegevens laden…", erreur: "Fout: " }
 };
@@ -808,7 +808,7 @@ function exporter(i) {
   const nom = `5R3C_v1_${st.P}_${st.ty}_S${st.S}_H${st.H}_R${st.R}_W${st.W}_O${st.O}_T${st.T}_${VILLES[st.v]}${st.v && st.hz ? "_" + t("hor")[st.hz] + (st.sp ? "_SSP585" : "_SSP245") : ""}`;
   const b = res.bilan, s = res.sim;
   if (i === 0) {
-    telecharger(nom + "_resultats.csv", csv([["modele", "5R3C v1.0"], ["periode", st.P], ["typologie", st.ty], ["S_m2", st.S], ["H_m", st.H], ["R", st.R], ["W", st.W], ["O_deg", st.O], ["pente_deg", st.T],
+    telecharger(nom + "_resultats.csv", csv([["modele", "5R3C v1.1"], ["periode", st.P], ["typologie", st.ty], ["S_m2", st.S], ["H_m", st.H], ["R", st.R], ["W", st.W], ["O_deg", st.O], ["pente_deg", st.T],
       ["climat", fichier()], ["consigne_presence_C", st.occ], ["consigne_reduite_C", st.red], ["refroidissement_C", st.cs ? st.froid : "non"],
       ...res.p.map((v, j) => [PNOM[j], v]), ["R_fen_KW", res.th.R_fen], ["U_ISO_sol", res.sol.U_ISO],
       ["chauffage_kWh", b.chaud_kWh], ["refroidissement_kWh", b.froid_kWh], ["pointe_chauffage_kW", b.pointe_chaud_1h_kW], ["surface_plancher_m2", res.th.surface_plancher]]));
@@ -827,8 +827,8 @@ function exporter(i) {
 // ───────── démarrage ─────────
 lireLien(); brancher(); dessinerControles();
 $("hero").innerHTML = `<p>${esc(t("charge"))}</p>`;
-fetch("reference_v1.json").then((x) => x.ok ? x.json() : null).then((r) => { REF = r; listeRef(); if (res) afficherRef(); }).catch(() => {});
-fetch("modele_web_v1.json").then((x) => x.json()).then((m) => { M = m; calculer(); })
+fetch("reference_v1.json?v=11").then((x) => x.ok ? x.json() : null).then((r) => { REF = r; listeRef(); if (res) afficherRef(); }).catch(() => {});
+fetch("modele_web_v1.json?v=11").then((x) => x.json()).then((m) => { M = m; calculer(); })
   .catch((e) => { $("hero").innerHTML = `<p>${esc(t("erreur") + e.message)}</p>`; });
 }
 </script>
